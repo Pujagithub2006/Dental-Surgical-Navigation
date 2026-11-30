@@ -1,10 +1,91 @@
-# Dental Surgical Navigation — Local Research Prototype
+# Dental Surgical Navigation — Research Prototype
 
-This repository provides a local, database-backed prototype for doctor sign-in, patient and procedure records, CBCT/report intake, source-slice review, an experimental DICOM surface, manual phantom planning/comparison, camera experiments, and surgical-video review. It is **not** a clinically validated navigation system and must not be used to guide patient care.
+DentalNav is an academic software prototype exploring workflows around dental case records, CBCT review, experimental planning, and surgical-video review. It is **not** a clinically validated navigation system and must not be used to guide patient care.
+
+> **Important:** This repository does not provide automatic patient-specific anatomical segmentation, live instrument tracking, calibrated video-to-CBCT registration, clinical navigation, or safety alerts. The user-entered and experimental outputs described below are not clinical measurements.
+
+## Project overview
+
+The long-term project concept is to relate patient-specific imaging and procedure context to observations during surgery. The current implementation is a local research scaffold for parts of that workflow:
+
+1. A doctor signs in to a local SQLite-backed application.
+2. Patient details, medical history, procedure information, CBCT/report files, and case-linked video can be entered or uploaded.
+3. Supported DICOM data can be reviewed as source slices and as a threshold-derived intensity surface.
+4. A user can save a manually defined experimental plan and compare it to manually entered external phantom coordinates.
+5. Uploaded surgical video can be played with controls and a frame mirror synchronized to the playback position.
+
+Steps 3–5 are **not** automated clinical interpretation or live surgical guidance. See [Implemented workflow](#implemented-workflow) and [Not implemented](#not-implemented).
+
+## Hosted preview
+
+[Open the hosted NaviDent preview](https://4b958b1a.dental-surgical-navigation.pages.dev/).
+
+The hosted preview is a separate deployment and may not include the local Python API, SQLite database, imaging dependencies, or the latest repository changes. Use the local setup below for the database-backed research workflow. The hosted page is not a clinical service.
+
+## Implemented workflow
+
+### Doctor access and records
+
+- Initial doctor account setup and subsequent sign-in use a local SQLite database.
+- Passwords are stored as salted scrypt hashes; session tokens are stored as hashes.
+- Doctor email/license, patient code, case number, required fields, references, enumerated values, and basic field ranges are validated in the API and/or SQLite constraints.
+- Patient demographics, medical history, allergies, procedure configuration, clinician-entered report text, and upload metadata are associated with patient/case records.
+- Doctor license numbers are user-supplied and are **not** verified against an external licensing authority.
+
+### CBCT review and research surface
+
+- The API accepts supported DICOM files and ZIPs containing one consistent CT/CBCT DICOM series. Other upload types may be stored as files but are not interpreted by the DICOM viewer.
+- A valid series can be loaded as a bounded voxel volume and reviewed in axial, coronal, and sagittal planes.
+- Available DICOM rescale and patient-coordinate geometry metadata is used by the volume and surface workflows. Pixel values are described as rescaled DICOM values; Hounsfield units are not assumed.
+- A user-selected intensity threshold can generate and persist a PLY surface in the DICOM patient coordinate frame.
+- The surface is an **intensity-threshold isosurface**, not tooth segmentation, a labeled anatomical model, or a clinically meaningful reconstruction. No nerve, sinus, root, or bone structures are identified automatically.
+
+### Experimental plan and phantom comparison
+
+- A case plan can store user-entered entry/target coordinates, an axis length calculated from those endpoints, and interpolated checkpoints.
+- The plan can be marked **approved for phantom testing only**. This is not medical or clinical approval.
+- External phantom entry/tip coordinates can be entered manually; the API calculates geometric differences from the saved plan and stores observation history and plan snapshots.
+- Phantom-test sessions and research summaries are persisted in SQLite. The geometric comparison is based on the entered coordinates; it is not camera-derived or independently verified.
+
+### Camera and video review
+
+- A browser camera preview starts only after the user grants access.
+- Opt-in checkerboard processing can calculate experimental camera intrinsic parameters from captured views. It does not calibrate the camera to a phantom, patient, or CBCT.
+- Opt-in HSV color masks can locate two user-configured colored markers in a captured frame. Any resulting angle or movement is image-plane information only; this is not a learned dental-instrument detector or 3D tracker.
+- A case-linked surgical video has browser playback, pause, seek, stop/rewind, and a frame mirror synchronized to playback time.
+- While paused, two manually placed points can produce a 2D image-plane angle estimate. No depth, instrument identity, patient-coordinate position, automatic surgical-step recognition, or anatomy overlay is produced.
+
+### Research PDF
+
+A case research PDF can summarize the saved plan, phantom-test sessions, and manually entered observations. It labels the information non-clinical and describes capability limitations. It does not establish anatomy, safety, accuracy, suitability, or clinical validation.
+
+## Not implemented
+
+The following capabilities are unavailable in this repository:
+
+- Automatic radiology report interpretation or AI-agent clinical knowledge integration.
+- Patient-specific tooth, root, nerve, sinus, or bone segmentation and labeled 3D anatomy.
+- Learned dental-instrument recognition or robust instrument identity tracking.
+- Video-to-CBCT/anatomy registration or calibrated camera-to-patient/phantom registration.
+- Camera-derived instrument 3D position, orientation, depth, or physical movement.
+- Automatic surgical phase/checkpoint detection, deviation alerts, risk estimates, or safety boundaries.
+- Clinical decision support, validated accuracy, or real-time clinical navigation.
+
+The app's capability API reports key navigation integrations as not configured. Do not interpret a displayed plan axis, threshold surface, image-plane angle, phantom comparison, or report as a measured clinical result.
+
+## Technology
+
+- **Frontend:** React, TypeScript, Vite, and Three.js.
+- **API:** Python standard-library `ThreadingHTTPServer`.
+- **Database:** SQLite with foreign keys, checks, and unique constraints.
+- **Imaging and research dependencies:** pydicom, NumPy, Pillow, scikit-image, OpenCV headless, and ReportLab.
+- **Data storage:** Local files under `server/data/` (ignored by Git), with metadata and ownership references in SQLite.
 
 ## Run locally
 
-Requirements: Node.js 20+ and Python 3.10+. Imaging, camera experiments, and PDF export require the Python packages in `server/requirements-imaging.txt`.
+Requirements: Node.js 20+ and Python 3.10+.
+
+In PowerShell, from the repository root:
 
 ```powershell
 npm ci
@@ -12,34 +93,17 @@ python -m pip install -r server\requirements-imaging.txt
 npm run api
 ```
 
-In another terminal:
+In a second terminal, from the same repository:
 
 ```powershell
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal. The Vite development server proxies `/api` requests to `http://127.0.0.1:8000`. On first use, create the initial doctor account; subsequent sign-ins are verified against the SQLite database. The API binds to loopback by default.
+Open the Vite URL printed in the second terminal. The development server proxies `/api` requests to `http://127.0.0.1:8000`. On first use, create the initial doctor account. The local API binds to loopback by default.
 
-The database and uploaded files are stored under `server/data/` (ignored by Git). Set `NAVIGATION_DATA_DIR` to use another local data directory. Uploaded files are associated with patient or case records and are not served as public static files.
+The database and uploaded files are stored under `server/data/`. Set `NAVIGATION_DATA_DIR` to use another local data directory. Uploaded files are associated with records and are not served as public static files.
 
-## Implemented data flow
-
-- Doctor accounts, clinic contact profile, patient demographics/history/allergies, surgical case configuration, CBCT/report upload metadata, video upload metadata, reconstructions, plans, calibration data, observations, and phantom-test sessions persist in SQLite.
-- SQLite constraints enforce unique doctor emails/licenses, unique patient and case identifiers, valid references, and basic field ranges. Passwords are stored as salted scrypt hashes; bearer session tokens are stored as hashes.
-- CBCT/report files are attached to a patient; a report can also be entered as user-provided text. Procedure type, target tooth, personal/medical details, and any dimensions transcribed by a clinician are saved as user-provided case information.
-- A `.dcm` image or ZIP containing one consistent CT/CBCT DICOM series can be loaded as a bounded voxel volume with axial, coronal, and sagittal source slices. A user-selected rescaled-pixel threshold can produce a persisted PLY isosurface in DICOM patient coordinates; it is explicitly an intensity-threshold surface, not tooth/anatomy segmentation, and values are not assumed to be HU.
-- An experimental plan stores clinician-entered endpoints, axis length, and checkpoints in the case coordinate frame. A manual external phantom observation can be compared geometrically with the plan. Starting/ending phantom-test sessions and every submitted observation are persisted; the comparison is **not** camera-derived and does not indicate clinical accuracy.
-- A browser camera can capture frames on user action for checkerboard intrinsic calibration, and opt-in color-mask processing can find two manually configured markers in an image. These are experimental camera parameters/image-plane observations, not dental instrument recognition, tracking, camera-to-patient registration, depth, or 3D navigation.
-- A surgical video can be attached to its case with browser playback controls and an adjacent frame mirror synchronized to the video's time. This is video review only; the video is not automatically aligned with CBCT anatomy or compared with a surgical checkpoint.
-- A case research PDF can be downloaded with the saved plan, phantom-test sessions, and manual comparisons. It labels the output non-clinical and describes known limitations.
-
-## Not implemented
-
-There is no automatic CBCT segmentation, personalized tooth/nerve/sinus model, radiology report parser, AI knowledge agent, trained instrument-detection model, video checkpoint recognition, calibrated camera-to-patient/CBCT registration, instrument 3D pose, hidden depth, live anatomy navigation, deviation alert, or clinical safety result. Uploaded imaging/report/video is not clinically interpreted. Entered plan values are user-provided and not verified. The threshold surface is not labeled anatomy; phantom comparisons rely on manually entered external coordinates; camera marker angles are image-plane only. The video frame mirror does not overlay or navigate an anatomy map.
-
-Doctor license numbers are self-reported and are not checked with a licensing authority. This local prototype does not provide production account recovery, organization/role isolation, audit logging, encryption at rest, TLS, backups, malware scanning, or regulatory compliance. **Do not store real patient information or use this application for clinical decisions.**
-
-## Checks
+### Useful commands
 
 ```powershell
 npm run build
@@ -47,4 +111,10 @@ npm run lint
 npm run test:api
 ```
 
-`npm run test:api` exercises the SQLite-backed authentication and case workflow, generated DICOM volume/surface, synthetic camera inputs, manual phantom comparisons, run history, and PDF response using temporary test data. Synthetic fixtures verify software behavior only; they do not validate clinical performance or physical camera hardware.
+`npm run test:api` exercises authentication, SQLite-backed records and constraints, synthetic DICOM volume/surface generation, synthetic checkerboard calibration and color-marker processing, phantom plan/run/observation persistence, and PDF output. Synthetic fixtures validate software behavior only; they do not validate clinical performance, real CBCT interpretation, or physical camera hardware.
+
+## Safety and security limitations
+
+This is a local research prototype, not production clinical infrastructure. Doctor accounts are database-backed, but license details are not externally verified. The prototype does not provide production account recovery, organization/role isolation, a comprehensive audit trail, encryption at rest, TLS, backups, malware scanning, or regulatory compliance.
+
+**Do not store real patient information. Do not use this application for diagnosis, treatment planning, or patient care.**
