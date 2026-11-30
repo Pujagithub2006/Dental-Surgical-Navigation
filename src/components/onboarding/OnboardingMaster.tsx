@@ -4,10 +4,7 @@ import {
   UserCheck, 
   Users, 
   Crosshair, 
-  Check, 
-  ArrowRight,
-  ShieldCheck,
-  ChevronRight
+  Check
 } from 'lucide-react';
 import { 
   ClinicSetup, 
@@ -22,28 +19,33 @@ import { CaseWizard } from '../wizard/CaseWizard';
 
 interface OnboardingMasterProps {
   clinic: ClinicSetup;
-  onUpdateClinic: (c: ClinicSetup) => void;
+  onUpdateClinic: (c: ClinicSetup) => Promise<ClinicSetup>;
   doctors: DoctorProfile[];
-  onUpdateDoctors: (docs: DoctorProfile[]) => void;
+  onRegisterDoctor: (doctor: DoctorProfile, password: string) => Promise<DoctorProfile>;
   patients: PatientProfile[];
-  onUpdatePatients: (pats: PatientProfile[]) => void;
-  onSaveCase: (caseConfig: SurgicalCaseConfig) => void;
+  onCreatePatient: (patient: PatientProfile, cbctFile?: File) => Promise<PatientProfile>;
+  onUploadCbct: (patientId: string, file: File) => Promise<PatientProfile>;
+  onSaveCase: (caseConfig: SurgicalCaseConfig) => Promise<SurgicalCaseConfig>;
   onLaunchNavigation: (caseConfig: SurgicalCaseConfig) => void;
+  initialPatient: PatientProfile | null;
+  currentDoctor: DoctorProfile;
 }
 
 export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
   clinic,
   onUpdateClinic,
   doctors,
-  onUpdateDoctors,
+  onRegisterDoctor,
   patients,
-  onUpdatePatients,
+  onCreatePatient,
+  onUploadCbct,
   onSaveCase,
   onLaunchNavigation,
+  initialPatient,
+  currentDoctor,
 }) => {
   const [currentLevel, setCurrentLevel] = useState<number>(1);
-  const [selectedPatient, setSelectedPatient] = useState<PatientProfile>(patients[0]);
-  const [selectedDoctor, setSelectedDoctor] = useState<DoctorProfile>(doctors[0]);
+  const [selectedPatient, setSelectedPatient] = useState<PatientProfile | null>(initialPatient || patients[0] || null);
 
   const levels = [
     { num: 1, title: '1. Clinic Setup', icon: Building2, desc: 'Institution & OR Suites' },
@@ -76,14 +78,14 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
               borderRadius: '6px',
               fontWeight: 700 
             }}>
-              STEREO-OPTICAL REGISTERED
+              AUTHENTICATED DATABASE
             </span>
           </div>
         </div>
 
         {/* 4 Levels Hierarchy Bar */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
-          {levels.map((lvl, index) => {
+          {levels.map(lvl => {
             const isCurrent = currentLevel === lvl.num;
             const isDone = currentLevel > lvl.num;
             const Icon = lvl.icon;
@@ -155,8 +157,8 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
         {currentLevel === 1 && (
           <ClinicSetupStep
             clinicData={clinic}
-            onSaveAndContinue={(updated) => {
-              onUpdateClinic(updated);
+            onSaveAndContinue={async (updated) => {
+              await onUpdateClinic(updated);
               setCurrentLevel(2);
             }}
           />
@@ -165,7 +167,7 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
         {currentLevel === 2 && (
           <DoctorSetupStep
             doctors={doctors}
-            onUpdateDoctors={onUpdateDoctors}
+            onRegisterDoctor={onRegisterDoctor}
             onContinue={() => setCurrentLevel(3)}
             onBack={() => setCurrentLevel(1)}
           />
@@ -174,8 +176,9 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
         {currentLevel === 3 && (
           <PatientSetupStep
             patients={patients}
-            onUpdatePatients={onUpdatePatients}
-            selectedPatientId={selectedPatient.id}
+            onCreatePatient={onCreatePatient}
+            onUploadCbct={onUploadCbct}
+            selectedPatientId={selectedPatient?.id || ''}
             onSelectPatient={(p) => setSelectedPatient(p)}
             onCreateNewCase={(p) => {
               setSelectedPatient(p);
@@ -186,18 +189,18 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
         )}
 
         {currentLevel === 4 && (
-          <CaseWizard
-            patient={selectedPatient}
-            doctor={selectedDoctor}
-            onSaveCase={(cfg) => {
-              onSaveCase(cfg);
-            }}
-            onLaunchNavigation={(cfg) => {
-              onSaveCase(cfg);
-              onLaunchNavigation(cfg);
-            }}
-            onCancel={() => setCurrentLevel(3)}
-          />
+          selectedPatient
+            ? <CaseWizard
+              patient={selectedPatient}
+              doctor={currentDoctor}
+              onSaveCase={onSaveCase}
+              onLaunchNavigation={onLaunchNavigation}
+              onCancel={() => setCurrentLevel(3)}
+            />
+            : <div className="medical-card" style={{ padding: '24px' }}>
+              <p>Register and select a patient before creating a surgical case.</p>
+              <button className="btn-secondary" onClick={() => setCurrentLevel(3)}>Go to patient profiles</button>
+            </div>
         )}
       </div>
     </div>

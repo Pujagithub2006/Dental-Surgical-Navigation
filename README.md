@@ -1,399 +1,50 @@
-# Real-Time Dental Surgical Navigation System for Live Intraoperative Guidance, Improved Accuracy, and Reduced Surgical Complications
+# Dental Surgical Navigation — Local Research Prototype
 
-> An adaptive, real-time surgical navigation platform that assists dental surgeons during intraoperative procedures by providing live visual guidance, navigation markers, anatomical overlays, and intelligent safety alerts to improve surgical precision, reduce operative time, and minimize surgical complications.
+This repository provides a local, database-backed prototype for doctor sign-in, patient and procedure records, CBCT/report intake, source-slice review, an experimental DICOM surface, manual phantom planning/comparison, camera experiments, and surgical-video review. It is **not** a clinically validated navigation system and must not be used to guide patient care.
 
-**Deployed Link -  ** [https://4b958b1a.dental-surgical-navigation.pages.dev/](https://4b958b1a.dental-surgical-navigation.pages.dev/)  
+## Run locally
 
----
+Requirements: Node.js 20+ and Python 3.10+. Imaging, camera experiments, and PDF export require the Python packages in `server/requirements-imaging.txt`.
 
-# Project Overview
-
-The **Real-Time Dental Surgical Navigation System** is an industry-oriented healthcare technology project focused on assisting dental surgeons **during** surgery rather than only during preoperative planning.
-
-Unlike conventional workflows that primarily rely on preoperative CBCT analysis and the surgeon's experience, this system aims to provide **live intraoperative navigation**, allowing the surgeon to visualize critical anatomical structures, navigation paths, and safety boundaries in real time.
-
-The system dynamically adapts its navigation guidance based on multiple clinical parameters, enabling safer, more accurate, and procedure-specific surgical assistance.
-
----
-
-# Problem Statement
-
-Dental surgical procedures require extremely high precision. During surgery, clinicians often rely on:
-
-- Experience
-- Mental interpretation of CBCT scans
-- Static preoperative planning
-- Limited intraoperative guidance
-
-This may lead to:
-
-- Increased operative time
-- Navigation uncertainty
-- Higher cognitive load
-- Accidental damage to nerves or surrounding structures
-- Implant positioning errors
-- Surgical complications
-
-There is a need for a system capable of providing **live intraoperative navigation and guidance** throughout the procedure.
-
----
-
-# Project Objectives
-
-- Develop a real-time dental surgical navigation platform.
-- Provide live intraoperative visualization.
-- Assist surgeons with intelligent navigation overlays.
-- Improve surgical accuracy.
-- Reduce operative time.
-- Minimize surgical complications.
-- Enable adaptive navigation across multiple dental procedures.
-- Support future integration with AI, AR, computer vision, and medical imaging technologies.
-
----
-
-# Core Idea
-
-The platform acts as a **GPS for dental surgery**.
-
-Instead of requiring the surgeon to mentally correlate CBCT scans with the surgical field, the system continuously provides real-time visual guidance through navigation overlays and anatomical references.
-
----
-
-# Key Features
-
-## Live Surgical Navigation
-
-- Live visualization during surgery
-- Dynamic navigation markers
-- Navigation path guidance
-- Instrument tracking
-- Procedure-specific overlays
-
----
-
-## Adaptive Navigation Engine
-
-The system dynamically changes its guidance according to six primary factors.
-
-### 1. Surgery Type
-
-Supported procedures include:
-
-- Dental Implant Placement
-- Tooth Extraction
-- Endodontic Surgery
-- Bone Grafting
-- Periodontal Surgery
-- Future procedure extensions
-
----
-
-### 2. Surgical Stage
-
-Navigation adapts according to the current stage.
-
-Examples:
-
-- Initial Positioning
-- Incision / Access
-- Drilling / Osteotomy
-- Tissue Manipulation
-- Implant Placement
-- Verification
-- Completion
-
----
-
-### 3. Anatomical Region
-
-Examples:
-
-- Maxilla
-- Mandible
-- Anterior Region
-- Premolar Region
-- Molar Region
-
-Navigation changes according to anatomical location.
-
----
-
-### 4. Patient-Specific Anatomy
-
-Adaptive parameters include:
-
-- Bone density
-- Bone morphology
-- Root structure
-- Nerve position
-- Sinus position
-- Existing anatomical conditions
-
----
-
-### 5. Instrument Tracking
-
-Supported instruments include:
-
-- Surgical Drill
-- Implant Driver
-- Surgical Bur
-- Forceps
-- Curettes
-- Scalers
-
-Navigation guidance changes depending on the active instrument.
-
----
-
-### 6. Risk Structures
-
-Real-time monitoring of:
-
-- Inferior Alveolar Nerve
-- Mental Nerve
-- Maxillary Sinus
-- Adjacent Tooth Roots
-- Bone Boundaries
-- Critical Surgical Regions
-
----
-
-# Navigation Outputs
-
-The system may display:
-
-- Live navigation markers
-- Instrument trajectory
-- Alignment indicators
-- Target position
-- Safety boundaries
-- Direction arrows
-- Warning indicators
-- Deviation alerts
-- Anatomical overlays
-
----
-
-# System Workflow
-
-```
-Organization
-        │
-        ▼
-Doctor Profile
-        │
-        ▼
-Patient Profile
-        │
-        ▼
-Create Surgical Case
-        │
-        ▼
-Adaptive Navigation Configuration
-        │
-        ├── Surgery Type
-        ├── Surgical Stage
-        ├── Anatomical Region
-        ├── Patient Anatomy
-        ├── Instrument
-        └── Risk Structures
-        │
-        ▼
-Navigation Engine
-        │
-        ▼
-Live Surgical Guidance
+```powershell
+npm ci
+python -m pip install -r server\requirements-imaging.txt
+npm run api
 ```
 
----
+In another terminal:
 
-# High-Level Modules
+```powershell
+npm run dev
+```
 
-## Organization Management
+Open the Vite URL printed in the terminal. The Vite development server proxies `/api` requests to `http://127.0.0.1:8000`. On first use, create the initial doctor account; subsequent sign-ins are verified against the SQLite database. The API binds to loopback by default.
 
-- Clinic onboarding
-- Multi-clinic support
-- Organization administration
+The database and uploaded files are stored under `server/data/` (ignored by Git). Set `NAVIGATION_DATA_DIR` to use another local data directory. Uploaded files are associated with patient or case records and are not served as public static files.
 
----
+## Implemented data flow
 
-## Doctor Management
+- Doctor accounts, clinic contact profile, patient demographics/history/allergies, surgical case configuration, CBCT/report upload metadata, video upload metadata, reconstructions, plans, calibration data, observations, and phantom-test sessions persist in SQLite.
+- SQLite constraints enforce unique doctor emails/licenses, unique patient and case identifiers, valid references, and basic field ranges. Passwords are stored as salted scrypt hashes; bearer session tokens are stored as hashes.
+- CBCT/report files are attached to a patient; a report can also be entered as user-provided text. Procedure type, target tooth, personal/medical details, and any dimensions transcribed by a clinician are saved as user-provided case information.
+- A `.dcm` image or ZIP containing one consistent CT/CBCT DICOM series can be loaded as a bounded voxel volume with axial, coronal, and sagittal source slices. A user-selected rescaled-pixel threshold can produce a persisted PLY isosurface in DICOM patient coordinates; it is explicitly an intensity-threshold surface, not tooth/anatomy segmentation, and values are not assumed to be HU.
+- An experimental plan stores clinician-entered endpoints, axis length, and checkpoints in the case coordinate frame. A manual external phantom observation can be compared geometrically with the plan. Starting/ending phantom-test sessions and every submitted observation are persisted; the comparison is **not** camera-derived and does not indicate clinical accuracy.
+- A browser camera can capture frames on user action for checkerboard intrinsic calibration, and opt-in color-mask processing can find two manually configured markers in an image. These are experimental camera parameters/image-plane observations, not dental instrument recognition, tracking, camera-to-patient registration, depth, or 3D navigation.
+- A surgical video can be attached to its case with browser playback controls and an adjacent frame mirror synchronized to the video's time. This is video review only; the video is not automatically aligned with CBCT anatomy or compared with a surgical checkpoint.
+- A case research PDF can be downloaded with the saved plan, phantom-test sessions, and manual comparisons. It labels the output non-clinical and describes known limitations.
 
-- Doctor profiles
-- Specialization
-- Authentication
-- Case management
+## Not implemented
 
----
+There is no automatic CBCT segmentation, personalized tooth/nerve/sinus model, radiology report parser, AI knowledge agent, trained instrument-detection model, video checkpoint recognition, calibrated camera-to-patient/CBCT registration, instrument 3D pose, hidden depth, live anatomy navigation, deviation alert, or clinical safety result. Uploaded imaging/report/video is not clinically interpreted. Entered plan values are user-provided and not verified. The threshold surface is not labeled anatomy; phantom comparisons rely on manually entered external coordinates; camera marker angles are image-plane only. The video frame mirror does not overlay or navigate an anatomy map.
 
-## Patient Management
+Doctor license numbers are self-reported and are not checked with a licensing authority. This local prototype does not provide production account recovery, organization/role isolation, audit logging, encryption at rest, TLS, backups, malware scanning, or regulatory compliance. **Do not store real patient information or use this application for clinical decisions.**
 
-- Patient profiles
-- Clinical information
-- Surgical case history
+## Checks
 
----
+```powershell
+npm run build
+npm run lint
+npm run test:api
+```
 
-## Surgical Case Configuration
-
-Configure navigation using:
-
-- Procedure type
-- Anatomical region
-- Surgical stage
-- Instrument
-- Risk structures
-- Patient anatomy
-
----
-
-## Navigation Engine
-
-Responsible for:
-
-- Adaptive navigation generation
-- Rule processing
-- Overlay generation
-- Guidance configuration
-
----
-
-## Live Guidance Interface
-
-Displays:
-
-- Surgical feed
-- Navigation overlays
-- Instrument position
-- Guidance markers
-- Alerts
-- Navigation status
-
----
-
-# Technology Stack
-
-## Frontend
-
-- React.js
-- TypeScript
-- Three.js
-
----
-
-## Backend
-
-- Spring Boot
-- FastAPI
-- WebSocket
-
----
-
-## Database
-
-- PostgreSQL
-- MongoDB
-
----
-
-## Cloud
-
-- AWS
-- Docker
-- Kubernetes
-
----
-
-## Future Technologies
-
-- OpenCV
-- AI-based Computer Vision
-- Machine Learning
-- AR Glass Integration
-- Medical Imaging
-- Surgical Instrument Tracking
-
----
-
-# Data Inputs
-
-Current project data includes:
-
-- CBCT Reports
-- CBCT DICOM Files
-- STL Files
-- Cross-sectional Bone Measurements
-- Clinical Diagnosis
-- Reconstructed Panoramic Images
-- 3D Reconstructions
-
----
-
-# Future Integrations
-
-- Optical Tracking Systems
-- Marker-Based Tracking
-- AI-Based Instrument Detection
-- Real-Time Computer Vision
-- Medical Imaging Registration
-- Augmented Reality Visualization
-
----
-
-# Industry Collaboration
-
-This project is being developed in collaboration with an industry partner in the dental healthcare domain.
-
-Industry contributions include:
-
-- Requirement gathering
-- Clinical problem identification
-- CBCT reference datasets
-- STL models
-- Clinical validation
-- Industry feedback
-
----
-
-# Expected Outcomes
-
-The proposed system aims to:
-
-- Improve intraoperative visualization
-- Assist surgeons with real-time navigation
-- Increase surgical precision
-- Reduce operative duration
-- Improve patient safety
-- Minimize surgical complications
-- Standardize navigation across different dental procedures
-
----
-
-# Future Scope
-
-- Artificial Intelligence assisted navigation
-- Automatic anatomical landmark detection
-- Real-time instrument tracking
-- AR-assisted surgical visualization
-- Robotic surgery integration
-- Multi-clinic cloud deployment
-- Advanced analytics
-- Procedure replay and surgical analytics
-
----
-
-# Project Status
-
-**Current Phase**
-
-Requirement Analysis  
-System Architecture Design  
-Adaptive Navigation Framework Design  
-Industry Requirement Validation
-
----
-
-# License
-
-This repository is intended for academic research, healthcare innovation, and industry collaboration.
+`npm run test:api` exercises the SQLite-backed authentication and case workflow, generated DICOM volume/surface, synthetic camera inputs, manual phantom comparisons, run history, and PDF response using temporary test data. Synthetic fixtures verify software behavior only; they do not validate clinical performance or physical camera hardware.

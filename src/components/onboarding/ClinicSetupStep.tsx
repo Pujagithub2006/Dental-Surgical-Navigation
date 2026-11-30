@@ -3,18 +3,15 @@ import {
   Building2, 
   MapPin, 
   Phone, 
-  Mail, 
   Shield, 
-  CheckCircle2, 
   ArrowRight,
-  ShieldCheck,
-  FileCheck2
+  ShieldCheck
 } from 'lucide-react';
 import { ClinicSetup } from '../../types';
 
 interface ClinicSetupStepProps {
   clinicData: ClinicSetup;
-  onSaveAndContinue: (data: ClinicSetup) => void;
+  onSaveAndContinue: (data: ClinicSetup) => Promise<void>;
 }
 
 export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
@@ -22,26 +19,32 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
   onSaveAndContinue
 }) => {
   const [formData, setFormData] = useState<ClinicSetup>(clinicData);
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaved(true);
-    setTimeout(() => {
-      onSaveAndContinue({ ...formData, setupCompleted: true });
-    }, 400);
+    setIsSaving(true);
+    setSaveError('');
+    try {
+      await onSaveAndContinue({ ...formData, setupCompleted: true });
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Clinic profile could not be saved.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
     <div style={{ maxWidth: '900px', margin: '0 auto' }}>
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-          <span className="badge-status badge-cyan">Hierarchy Level 1</span>
-          <span style={{ fontSize: '0.8rem', color: '#64748b' }}>• Institutional Profile & Infrastructure</span>
+          <span className="badge-status badge-cyan">Clinic profile</span>
+          <span style={{ fontSize: '0.8rem', color: '#64748b' }}>• Saved to the local application database</span>
         </div>
-        <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Organization / Dental Clinic Setup</h2>
+        <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Clinic profile</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
-          Configure institution credentials, surgical OR operating suites, regulatory accreditation, and system administrative authority.
+          Store clinic contact and facility information. These profile fields do not configure authentication, authorization, or surgical integrations.
         </p>
       </div>
 
@@ -62,7 +65,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                 required
                 value={formData.clinicName}
                 onChange={e => setFormData({ ...formData, clinicName: e.target.value })}
-                placeholder="e.g. Apex Precision Dental & Maxillofacial Institute"
+                placeholder="Clinic name"
               />
             </div>
 
@@ -74,7 +77,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                 required
                 value={formData.registrationNumber}
                 onChange={e => setFormData({ ...formData, registrationNumber: e.target.value })}
-                placeholder="MED-OR-88219-DX"
+                placeholder="Registration number"
               />
             </div>
           </div>
@@ -86,7 +89,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
               className="form-input"
               value={formData.regulatoryBody}
               onChange={e => setFormData({ ...formData, regulatoryBody: e.target.value })}
-              placeholder="e.g. State Board of Dental Examiners & AAOMS Stereotactic Surgery Certified"
+              placeholder="Regulatory body (optional)"
             />
           </div>
         </div>
@@ -110,12 +113,12 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                   ...formData, 
                   location: { ...formData.location, address: e.target.value } 
                 })}
-                placeholder="742 Healthcare Boulevard, Suite 500"
+                placeholder="Street address"
               />
             </div>
 
             <div>
-              <label className="form-label">Surgical OR Suites Count *</label>
+              <label className="form-label">Procedure room count *</label>
               <input
                 type="number"
                 min="1"
@@ -206,7 +209,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                   ...formData, 
                   contact: { ...formData.contact, phone: e.target.value } 
                 })}
-                placeholder="+1 (617) 555-0194"
+                placeholder="Clinic phone"
               />
             </div>
 
@@ -221,7 +224,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                   ...formData, 
                   contact: { ...formData.contact, emergencyLine: e.target.value } 
                 })}
-                placeholder="+1 (617) 555-0911"
+                placeholder="Emergency contact number"
               />
             </div>
           </div>
@@ -238,7 +241,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                   ...formData, 
                   contact: { ...formData.contact, email: e.target.value } 
                 })}
-                placeholder="surgical-ops@apexprecisiondental.org"
+                placeholder="clinic@example.org"
               />
             </div>
 
@@ -252,7 +255,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                   ...formData, 
                   contact: { ...formData.contact, website: e.target.value } 
                 })}
-                placeholder="https://navigation.apexprecisiondental.org"
+                placeholder="https://example.org (optional)"
               />
             </div>
           </div>
@@ -262,7 +265,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
         <div className="medical-card" style={{ padding: '24px', marginBottom: '28px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
             <ShieldCheck size={20} color="#a78bfa" />
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Clinic Administrator Account</h3>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Profile contact</h3>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '16px', marginBottom: '16px' }}>
@@ -277,7 +280,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                   ...formData, 
                   adminAccount: { ...formData.adminAccount, adminName: e.target.value } 
                 })}
-                placeholder="Dr. Kimberly Vance, DDS, MS, FACS"
+                placeholder="Administrator name"
               />
             </div>
 
@@ -292,14 +295,14 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                   ...formData, 
                   adminAccount: { ...formData.adminAccount, workEmail: e.target.value } 
                 })}
-                placeholder="k.vance@apexprecisiondental.org"
+                placeholder="admin@example.org"
               />
             </div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '16px', alignItems: 'center' }}>
             <div>
-              <label className="form-label">Security Clearance Level</label>
+              <label className="form-label">Profile label (not an access permission)</label>
               <select
                 className="form-input"
                 value={formData.adminAccount.securityClearance}
@@ -311,9 +314,9 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
                   } 
                 })}
               >
-                <option value="Level 4 (Chief Administrator)">Level 4 (Chief Administrator - Full Surgical Override)</option>
-                <option value="Level 3 (Surgical Director)">Level 3 (Surgical Director - Case Approval & Planning)</option>
-                <option value="Level 2 (Biomedical Staff)">Level 2 (Biomedical Staff - Calibration & PACS Sync)</option>
+                <option value="Level 4 (Chief Administrator)">Clinic administrator</option>
+                <option value="Level 3 (Surgical Director)">Surgical director</option>
+                <option value="Level 2 (Biomedical Staff)">Biomedical staff</option>
               </select>
             </div>
 
@@ -323,16 +326,16 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
               alignItems: 'center', 
               gap: '10px',
               padding: '10px 14px',
-              background: 'rgba(16, 185, 129, 0.08)',
-              border: '1px solid rgba(16, 185, 129, 0.3)',
+              background: 'rgba(148, 163, 184, 0.08)',
+              border: '1px solid rgba(148, 163, 184, 0.3)',
               borderRadius: '8px'
             }}>
-              <CheckCircle2 size={18} color="#10b981" />
+              <Shield size={18} color="#94a3b8" />
               <div>
-                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#10b981', display: 'block' }}>
-                  Two-Factor Authentication (2FA) Active
+                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#94a3b8', display: 'block' }}>
+                  Two-factor authentication is not configured
                 </span>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>FIDO2 / WebAuthn Hardware Key Required for OR Launch</span>
+                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>This prototype supports password sign-in only; roles and hardware-key access are not enforced.</span>
               </div>
             </div>
           </div>
@@ -340,12 +343,14 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
 
         {/* Action Button */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '14px', alignItems: 'center' }}>
+          {saveError && <p role="alert" style={{ color: '#f87171', margin: 0 }}>{saveError}</p>}
           <button
             type="submit"
             className="btn-primary"
+            disabled={isSaving}
             style={{ padding: '12px 28px', fontSize: '0.95rem' }}
           >
-            <span>Save Clinic Setup & Proceed to Doctor Profiles</span>
+            <span>{isSaving ? 'Saving clinic profile…' : 'Save clinic profile & continue'}</span>
             <ArrowRight size={18} />
           </button>
         </div>

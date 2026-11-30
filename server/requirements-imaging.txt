@@ -1,0 +1,6 @@
+pydicom>=3.0,<4
+numpy>=2.0,<3
+Pillow>=11,<13
+scikit-image>=0.25,<0.27
+opencv-python-headless>=4.10,<5
+reportlab>=4,<5

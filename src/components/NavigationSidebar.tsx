@@ -7,9 +7,7 @@ import {
   Crosshair, 
   FileText, 
   Building2, 
-  Activity, 
   Cpu, 
-  Radio
 } from 'lucide-react';
 import { ActiveTab, ClinicSetup } from '../types';
 
@@ -17,22 +15,22 @@ interface SidebarProps {
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
   clinic: ClinicSetup;
-  activeCaseCount: number;
+  savedCaseCount: number;
 }
 
 export const NavigationSidebar: React.FC<SidebarProps> = ({
   activeTab,
   setActiveTab,
   clinic,
-  activeCaseCount
+  savedCaseCount
 }) => {
   const navItems = [
     { id: 'dashboard' as ActiveTab, label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'doctors' as ActiveTab, label: 'Doctors', icon: UserCheck, count: 5 },
-    { id: 'patients' as ActiveTab, label: 'Patients', icon: Users, count: 4 },
-    { id: 'cases' as ActiveTab, label: 'Surgical Cases', icon: FolderKanban, badge: activeCaseCount },
-    { id: 'navigation-session' as ActiveTab, label: 'Navigation Sessions', icon: Crosshair, live: true },
-    { id: 'reports' as ActiveTab, label: 'Reports', icon: FileText },
+    { id: 'doctors' as ActiveTab, label: 'Doctors', icon: UserCheck },
+    { id: 'patients' as ActiveTab, label: 'Patients', icon: Users },
+    { id: 'cases' as ActiveTab, label: 'Saved Cases', icon: FolderKanban, badge: savedCaseCount },
+    { id: 'navigation-session' as ActiveTab, label: 'Video Review', icon: Crosshair },
+    { id: 'reports' as ActiveTab, label: 'Case Records', icon: FileText },
   ];
 
   return (
@@ -66,11 +64,11 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
                 borderRadius: '4px',
                 border: '1px solid rgba(0, 212, 255, 0.3)'
               }}>
-                v3.4 PRO
+                Research prototype
               </span>
             </div>
             <p style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '175px' }}>
-              {clinic.clinicName}
+              {clinic.clinicName || 'Clinic not configured'}
             </p>
           </div>
         </div>
@@ -157,23 +155,6 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  {item.live && (
-                    <span style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: '0.65rem',
-                      background: 'rgba(239, 68, 68, 0.2)',
-                      color: '#ef4444',
-                      padding: '2px 6px',
-                      borderRadius: '4px',
-                      fontWeight: 700,
-                      letterSpacing: '0.05em'
-                    }}>
-                      <span className="pulse-led" style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ef4444' }} />
-                      LIVE OR
-                    </span>
-                  )}
                   {item.badge !== undefined && (
                     <span style={{
                       fontSize: '0.72rem',
@@ -193,7 +174,7 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
         </div>
       </nav>
 
-      {/* Optical Tracking Hardware Telemetry Footer */}
+      {/* Integration status is unavailable until tracking hardware is configured. */}
       <div style={{ 
         padding: '14px 16px', 
         borderTop: '1px solid var(--border-subtle)',
@@ -203,47 +184,24 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Cpu size={14} color="#00d4ff" />
             <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#94a3b8' }}>
-              Stereo IR Optical Tracker
+              Tracking hardware
             </span>
           </div>
           <span style={{ 
             fontSize: '0.625rem', 
-            color: '#10b981', 
+            color: '#94a3b8',
             fontWeight: 700, 
             display: 'flex', 
             alignItems: 'center', 
             gap: '4px' 
           }}>
-            <span className="pulse-led" style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
-            CALIBRATED
+            NOT CONNECTED
           </span>
         </div>
 
-        <div style={{ 
-          background: 'rgba(17, 31, 56, 0.8)', 
-          borderRadius: '6px', 
-          padding: '8px 10px',
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '6px',
-          fontSize: '0.6875rem'
-        }}>
-          <div>
-            <span style={{ color: '#64748b', display: 'block', fontSize: '0.6rem' }}>FIDUCIALS</span>
-            <span className="font-mono-telemetry" style={{ color: '#38bdf8', fontWeight: 600 }}>4 / 4 Locked</span>
-          </div>
-          <div>
-            <span style={{ color: '#64748b', display: 'block', fontSize: '0.6rem' }}>LATENCY</span>
-            <span className="font-mono-telemetry" style={{ color: '#10b981', fontWeight: 600 }}>2.8 ms (60 FPS)</span>
-          </div>
-        </div>
-
-        <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.6875rem', color: '#64748b' }}>
-          <span>Suite: OR-1 (Mandibular)</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#38bdf8' }}>
-            <Radio size={12} /> Sync OK
-          </span>
-        </div>
+        <p style={{ margin: 0, fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.4 }}>
+          Camera preview is local only. No tracking, fiducial calibration, or live navigation feed is connected.
+        </p>
       </div>
     </aside>
   );

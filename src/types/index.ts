@@ -27,8 +27,8 @@ export type AnatomicalRegion =
   | 'Premolar Region'
   | 'Molar Region';
 
-export type BoneDensityType = 'D1 (Dense Cortical)' | 'D2 (Thick Porous Cortical)' | 'D3 (Thin Porous Cortical)' | 'D4 (Fine Trabecular)';
-export type BoneShapeType = 'Type A (Abundant)' | 'Type B (Barely Sufficient)' | 'Type C (Compromised)' | 'Type D (Deficient)';
+export type BoneDensityType = 'Not assessed' | 'D1 (Dense Cortical)' | 'D2 (Thick Porous Cortical)' | 'D3 (Thin Porous Cortical)' | 'D4 (Fine Trabecular)';
+export type BoneShapeType = 'Not assessed' | 'Type A (Abundant)' | 'Type B (Barely Sufficient)' | 'Type C (Compromised)' | 'Type D (Deficient)';
 
 export interface PatientAnatomy {
   boneDensity: BoneDensityType;
@@ -36,7 +36,15 @@ export interface PatientAnatomy {
   nerveLocation: string; // e.g. "Inferior Alveolar Canal 3.2mm inferior to planned apex"
   rootStructure: string; // e.g. "Dilacerated roots on adjacent #18"
   sinusPosition: string; // e.g. "Pneumatized sinus floor 1.8mm superior"
-  existingConditions: string[]; // e.g. ["Immediate extraction socket", "Knife-edge crest", "Periapical radiolucency"]
+  existingConditions: string[];
+  toothDimensions?: {
+    toothNumber: number;
+    mesiodistalWidthMm?: number;
+    buccolingualWidthMm?: number;
+    crownHeightMm?: number;
+    rootLengthMm?: number;
+    source: 'Clinician-entered from CBCT report';
+  }; // e.g. ["Immediate extraction socket", "Knife-edge crest", "Periapical radiolucency"]
 }
 
 export type InstrumentType = 
@@ -68,9 +76,9 @@ export type RiskStructureType =
 export interface RiskZoneConfig {
   structure: RiskStructureType;
   enabled: boolean;
-  safeMarginMm: number; // e.g. 1.5mm
+  safeMarginMm?: number;
   currentProximityMm?: number;
-  alertLevel: 'safe' | 'caution' | 'critical';
+  alertLevel?: 'safe' | 'caution' | 'critical';
   description: string;
 }
 
@@ -127,10 +135,18 @@ export interface PatientProfile {
   medicalHistory: string[];
   allergies: string[];
   previousProcedures: string[];
+  cbctReportText?: string;
+  cbctUpload?: {
+    fileName: string;
+    contentType: string;
+    byteLength: number;
+    sha256: string;
+    processingStatus: 'not_configured' | 'uploaded';
+  } | null;
   cbctScanDate: string;
   cbctScanResolution: string;
   cbctScanStatus: 'Uploaded & Segmented' | 'Pending Segmentation' | 'Required';
-  riskCategory: 'Low Risk' | 'Moderate Risk' | 'High Risk';
+  riskCategory: 'Not assessed' | 'Low Risk' | 'Moderate Risk' | 'High Risk';
 }
 
 // 4. Surgical Case Configuration Model
@@ -165,9 +181,18 @@ export interface SurgicalCaseConfig {
   
   // Summary & Mode
   navigationMode: string;
-  plannedDepthMm: number;
-  plannedTrajectoryAngleDeg: number;
-  opticalFiducialsRequired: number;
+}
+
+export interface NavigationIntegrationStatus {
+  status: 'not_configured';
+  clinicalOutputsAvailable: false;
+  limitation: string;
+}
+
+export interface NavigationCapabilities {
+  cbctSegmentation: NavigationIntegrationStatus;
+  videoInstrumentTracking: NavigationIntegrationStatus;
+  calibratedImageRegistration: NavigationIntegrationStatus;
 }
 
 export type ActiveTab = 

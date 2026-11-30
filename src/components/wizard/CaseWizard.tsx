@@ -3,14 +3,8 @@ import {
   Check, 
   ArrowRight, 
   ArrowLeft, 
-  Crosshair, 
-  ShieldAlert, 
   Wrench, 
-  Layers, 
-  Activity, 
   Sparkles,
-  AlertCircle,
-  Sliders,
   CheckCircle2
 } from 'lucide-react';
 import { 
@@ -32,13 +26,13 @@ interface CaseWizardProps {
   initialConfig?: Partial<SurgicalCaseConfig>;
   patient: PatientProfile;
   doctor: DoctorProfile;
-  onSaveCase: (config: SurgicalCaseConfig) => void;
+  onSaveCase: (config: SurgicalCaseConfig) => Promise<SurgicalCaseConfig>;
   onLaunchNavigation: (config: SurgicalCaseConfig) => void;
   onCancel: () => void;
 }
 
 const surgeryTypes: { type: SurgeryType; desc: string; icon: string }[] = [
-  { type: 'Implant Placement', desc: 'Stereotactic guided osteotomy & digital fixture insertion with depth lock', icon: '🔩' },
+  { type: 'Implant Placement', desc: 'Record implant site and planned instrument parameters; no automated depth control is connected.', icon: '🔩' },
   { type: 'Tooth Extraction', desc: 'Minimally invasive atraumatic extraction preserving cortical bone envelope', icon: '🦷' },
   { type: 'Endodontic Surgery', desc: 'Navigated apicoectomy & retrograde root-end resection with microscopic precision', icon: '🔬' },
   { type: 'Bone Grafting', desc: 'Guided sinus elevation, ridge augmentation & autologous/allograft positioning', icon: '🧱' },
@@ -46,12 +40,12 @@ const surgeryTypes: { type: SurgeryType; desc: string; icon: string }[] = [
 ];
 
 const surgicalStages: { stage: SurgicalStage; desc: string; order: number }[] = [
-  { stage: 'Initial Positioning', desc: 'Patient-to-tracker stereotactic registration & optical probe calibration', order: 1 },
-  { stage: 'Incision / Access', desc: 'Dynamic mucoperiosteal flap guidance avoiding mental/palatine vessels', order: 2 },
-  { stage: 'Drilling / Osteotomy', desc: 'Real-time multi-angle drill trajectory with depth stop & safety margin alarm', order: 3 },
-  { stage: 'Tissue Manipulation', desc: 'Subperiosteal tunnel reflection, sinus membrane elevation', order: 4 },
-  { stage: 'Implant Placement', desc: 'Torque-monitored fixture drive, apex orientation & hex index verification', order: 5 },
-  { stage: 'Verification / Completion', desc: 'Post-op 3D stereotactic alignment check, CBCT co-registration audit', order: 6 },
+  { stage: 'Initial Positioning', desc: 'Procedure stage label; no registration system is connected.', order: 1 },
+  { stage: 'Incision / Access', desc: 'Procedure stage label; no real-time anatomical guidance is available.', order: 2 },
+  { stage: 'Drilling / Osteotomy', desc: 'Procedure stage label; no depth sensing or stop automation is connected.', order: 3 },
+  { stage: 'Tissue Manipulation', desc: 'Procedure stage label; no instrument tracking is connected.', order: 4 },
+  { stage: 'Implant Placement', desc: 'Procedure stage label; motor torque telemetry is not connected.', order: 5 },
+  { stage: 'Verification / Completion', desc: 'Procedure stage label; no post-operative registration audit is available.', order: 6 },
 ];
 
 const anatomicalRegions: { region: AnatomicalRegion; defaultQuadrant: string; desc: string }[] = [
@@ -81,26 +75,32 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
 
   // Wizard state: Step 1
-  const [surgeryType, setSurgeryType] = useState<SurgeryType>('Implant Placement');
+  const [surgeryType, setSurgeryType] = useState<SurgeryType | ''>('');
 
   // Step 2
-  const [surgicalStage, setSurgicalStage] = useState<SurgicalStage>('Drilling / Osteotomy');
+  const [surgicalStage, setSurgicalStage] = useState<SurgicalStage | ''>('');
 
   // Step 3
-  const [anatomicalRegion, setAnatomicalRegion] = useState<AnatomicalRegion>('Mandible (Lower Jaw)');
-  const [selectedTooth, setSelectedTooth] = useState<number>(19);
+  const [anatomicalRegion, setAnatomicalRegion] = useState<AnatomicalRegion | ''>('');
+  const [selectedTooth, setSelectedTooth] = useState<number | null>(null);
   const [quadrant, setQuadrant] = useState<SurgicalCaseConfig['quadrant']>('Lower Left (Q3)');
 
   // Step 4
-  const [boneDensity, setBoneDensity] = useState<BoneDensityType>('D2 (Thick Porous Cortical)');
-  const [boneShape, setBoneShape] = useState<BoneShapeType>('Type A (Abundant)');
-  const [nerveLocation, setNerveLocation] = useState<string>('Inferior Alveolar Canal located 3.8mm below planned apex');
-  const [rootStructure, setRootStructure] = useState<string>('Divergent roots on adjacent molar #18 with 2.4mm safe clearance');
-  const [sinusPosition, setSinusPosition] = useState<string>('Sub-antral floor pneumatization checked; adequate distance');
-  const [selectedConditions, setSelectedConditions] = useState<string[]>([
-    'Healed socket with trabeculated bone',
-    'Mild buccal plate resorption'
-  ]);
+  const [boneDensity, setBoneDensity] = useState<BoneDensityType>('Not assessed');
+  const [boneShape, setBoneShape] = useState<BoneShapeType>('Not assessed');
+  const [nerveLocation, setNerveLocation] = useState<string>('');
+  const [rootStructure, setRootStructure] = useState<string>('');
+  const [sinusPosition, setSinusPosition] = useState<string>('');
+  const [selectedConditions, setSelectedConditions] = useState<string[]>([]);
+  const [toothDimensions, setToothDimensions] = useState({
+    mesiodistalWidthMm: '' as number | '',
+    buccolingualWidthMm: '' as number | '',
+    crownHeightMm: '' as number | '',
+    rootLengthMm: '' as number | '',
+  });
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [savedConfig, setSavedConfig] = useState<SurgicalCaseConfig | null>(null);
 
   // Step 5
   const [instrumentType, setInstrumentType] = useState<InstrumentType>('Surgical Drill');
@@ -113,51 +113,33 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
   const [riskZones, setRiskZones] = useState<RiskZoneConfig[]>([
     {
       structure: 'Inferior Alveolar Nerve',
-      enabled: true,
-      safeMarginMm: 2.0,
-      currentProximityMm: 3.8,
-      alertLevel: 'safe',
-      description: 'Mandibular canal nerve bundle; continuous acoustic depth warning active below 2.0mm.'
+      enabled: false,
+      description: 'Selected for review only. No CBCT segmentation or proximity measurement is available.'
     },
     {
       structure: 'Mental Nerve',
-      enabled: true,
-      safeMarginMm: 2.0,
-      currentProximityMm: 5.2,
-      alertLevel: 'safe',
-      description: 'Mental foramen anterior loop monitoring.'
+      enabled: false,
+      description: 'Selected for review only. No CBCT segmentation or proximity measurement is available.'
     },
     {
       structure: 'Maxillary Sinus',
       enabled: false,
-      safeMarginMm: 1.5,
-      currentProximityMm: 7.0,
-      alertLevel: 'safe',
-      description: 'Schneiderian sinus floor elevation threshold.'
+      description: 'Selected for review only. No CBCT segmentation or proximity measurement is available.'
     },
     {
       structure: 'Adjacent Tooth Roots',
-      enabled: true,
-      safeMarginMm: 1.5,
-      currentProximityMm: 2.4,
-      alertLevel: 'safe',
-      description: 'Neighboring periodontal ligament clearance on #18 and #20.'
+      enabled: false,
+      description: 'Selected for review only. No CBCT segmentation or proximity measurement is available.'
     },
     {
       structure: 'Bone Boundaries',
-      enabled: true,
-      safeMarginMm: 1.0,
-      currentProximityMm: 1.9,
-      alertLevel: 'safe',
-      description: 'Buccal and lingual cortical plates containment boundary.'
+      enabled: false,
+      description: 'Selected for review only. No CBCT segmentation or proximity measurement is available.'
     },
     {
       structure: 'Blood Vessels',
       enabled: false,
-      safeMarginMm: 2.5,
-      currentProximityMm: 6.5,
-      alertLevel: 'safe',
-      description: 'Sublingual and facial artery branches in lingual undercut.'
+      description: 'Selected for review only. No CBCT segmentation or proximity measurement is available.'
     }
   ]);
 
@@ -165,29 +147,20 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
     setRiskZones(riskZones.map(r => r.structure === structure ? { ...r, enabled: !r.enabled } : r));
   };
 
-  const updateRiskMargin = (structure: RiskStructureType, margin: number) => {
-    setRiskZones(riskZones.map(r => r.structure === structure ? { ...r, safeMarginMm: margin } : r));
-  };
-
   // Compile final surgical case configuration
   const buildConfig = (): SurgicalCaseConfig => {
-    // Generate dynamic navigation mode name based on inputs
-    let generatedMode = 'OPTICAL_STEREOTACTIC_GUIDANCE_ACTIVE';
-    if (surgeryType === 'Implant Placement') {
-      generatedMode = 'PRECISE_SUB_MILLIMETER_OSTEOTOMY_LOCK';
-    } else if (surgeryType === 'Bone Grafting') {
-      generatedMode = 'SINUS_FLOOR_PROXIMITY_MAPPING_V3';
-    } else if (surgeryType === 'Endodontic Surgery') {
-      generatedMode = 'MICRO_APICOECTOMY_RETRO_NAV';
+    if (!surgeryType || !surgicalStage || !anatomicalRegion || selectedTooth === null) {
+      throw new Error('Choose a surgery type, stage, anatomical region, and target tooth before saving.');
     }
 
+    // Generate dynamic navigation mode name based on inputs
     return {
-      id: `case-${Date.now()}`,
-      caseNumber: `CASE-2026-${Math.floor(100 + Math.random() * 900)}`,
+      id: `case-${crypto.randomUUID()}`,
+      caseNumber: `CASE-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
       patientId: patient.id,
       doctorId: doctor.id,
-      createdAt: '2026-10-06 09:30 AM',
-      scheduledDate: '2026-10-07 10:00 AM',
+      createdAt: new Date().toISOString(),
+      scheduledDate: '',
       status: 'Planned',
       surgeryType,
       surgicalStage,
@@ -200,30 +173,45 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
         nerveLocation,
         rootStructure,
         sinusPosition,
+        ...(Object.values(toothDimensions).some(value => value !== '')
+          ? {
+            toothDimensions: {
+              toothNumber: selectedTooth,
+              ...Object.fromEntries(Object.entries(toothDimensions).filter(([, value]) => value !== '')),
+              source: 'Clinician-entered from CBCT report' as const,
+            },
+          }
+          : {}),
         existingConditions: selectedConditions
       },
       instrument: {
         type: instrumentType,
-        model: `NaviGuide ${instrumentType} Series-X`,
+        model: instrumentType,
         diameterMm: drillDiameter,
         lengthMm: drillLength,
         rpmLimit,
         torqueLimitNcm: torqueLimit,
-        opticalTrackerCalibrated: true,
+        opticalTrackerCalibrated: false,
         irrigationRateMlMin: 45
       },
       riskStructures: riskZones,
-      navigationMode: generatedMode,
-      plannedDepthMm: drillLength,
-      plannedTrajectoryAngleDeg: 8.5,
-      opticalFiducialsRequired: 4
+      navigationMode: 'Planning only — no CBCT segmentation or live tracking configured',
     };
   };
 
-  const handleFinishWizard = () => {
-    const config = buildConfig();
-    onSaveCase(config);
-    setIsCompleted(true);
+  const handleFinishWizard = async () => {
+    setIsSaving(true);
+    setSaveError('');
+    try {
+      const config = buildConfig();
+      const saved = await onSaveCase(config);
+      setSavedConfig(saved);
+      setIsCompleted(true);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Could not save this case.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Steps breadcrumb
@@ -237,17 +225,18 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
   ];
 
   if (isCompleted) {
-    const config = buildConfig();
+    if (!savedConfig) return null;
     return (
       <SummaryCard
-        config={config}
+        config={savedConfig}
         patient={patient}
         doctor={doctor}
         onEditStep={(step) => {
           setIsCompleted(false);
+          setSavedConfig(null);
           setCurrentStep(step);
         }}
-        onLaunchNavigation={() => onLaunchNavigation(config)}
+        onLaunchNavigation={() => onLaunchNavigation(savedConfig)}
       />
     );
   }
@@ -259,7 +248,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span className="badge-status badge-cyan">Hierarchy Level 4</span>
-            <span style={{ fontSize: '0.8rem', color: '#64748b' }}>• Real-Time Navigation Configuration Wizard</span>
+              <span style={{ fontSize: '0.8rem', color: '#64748b' }}>• Case Planning Wizard</span>
           </div>
 
           <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
@@ -269,7 +258,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
 
         <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>New Surgical Case Configuration</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '2px' }}>
-          Configure optical navigation parameters, anatomical risk thresholds, and stereotactic instrument guidance.
+          Configure a saved case record. Imaging segmentation, calibrated instrument guidance, and live safety monitoring are not available.
         </p>
       </div>
 
@@ -362,7 +351,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Surgery / Procedure Type</h3>
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '20px' }}>
-              Select the surgical intervention protocol. NaviDent AI initializes appropriate tracking tolerances and coordinate reference frames.
+              Select a procedure type to save with this case. No AI protocol, tracking tolerance, or coordinate frame is initialized.
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
@@ -402,7 +391,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Surgical Stage</h3>
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '20px' }}>
-              Select the initial operational phase. The navigation HUD dynamically changes its depth tracking and acoustic alerts based on the current stage.
+              Select a procedure-stage label for this case record. It does not activate instrument tracking, depth sensing, or alerts.
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
@@ -446,7 +435,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Anatomical Region & Target Site</h3>
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '20px' }}>
-              Specify the jaw arch, anatomical sector, and surgical site tooth numbers for registration alignment.
+              Specify the jaw arch, anatomical sector, and target tooth for the case record. This does not register or align imaging.
             </p>
 
             {/* Region Selector */}
@@ -493,7 +482,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
                 <div>
                   <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Interactive FDI Dental Tooth Chart</h4>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Click tooth to calibrate stereotactic osteotomy target</span>
+                  <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Select a tooth number to add it to this case record</span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -557,8 +546,8 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                       type="button"
                       onClick={() => {
                         setSelectedTooth(toothNum);
-                        setAnatomicalRegion('Mandible (Lower Jaw)');
-                        setQuadrant(toothNum >= 41 ? 'Lower Right (Q4)' : 'Lower Left (Q3)');
+                        setAnatomicalRegion(toothNum >= 31 ? 'Mandible (Lower Jaw)' : 'Maxilla (Upper Jaw)');
+                        setQuadrant(Math.floor(toothNum / 10) === 3 ? 'Lower Left (Q3)' : 'Lower Right (Q4)');
                       }}
                       style={{
                         width: '36px',
@@ -590,7 +579,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Patient-Specific Anatomy</h3>
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '20px' }}>
-              Define radiographic bone morphology, trabecular density, and proximity landmarks segmented from CBCT DICOM dataset.
+              Enter values transcribed from a clinician-reviewed CBCT report. Uploaded CBCT files are stored, but this application does not segment or interpret them.
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px', marginBottom: '18px' }}>
@@ -602,11 +591,43 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                   value={boneDensity}
                   onChange={e => setBoneDensity(e.target.value as BoneDensityType)}
                 >
+                  <option value="Not assessed">Not assessed from imaging</option>
                   <option value="D1 (Dense Cortical)">D1 (Dense Cortical &gt;1250 HU - Anterior Mandible)</option>
                   <option value="D2 (Thick Porous Cortical)">D2 (Thick Porous Cortical 850-1250 HU - Mandible/Maxilla)</option>
                   <option value="D3 (Thin Porous Cortical)">D3 (Thin Porous Cortical 350-850 HU - Posterior Maxilla)</option>
                   <option value="D4 (Fine Trabecular)">D4 (Fine Trabecular 150-350 HU - Soft Tuberosity)</option>
                 </select>
+              </div>
+
+              <div className="medical-card" style={{ padding: '14px', marginBottom: '18px' }}>
+                <strong style={{ display: 'block', marginBottom: '5px', fontSize: '0.82rem' }}>Target-tooth dimensions from CBCT report (optional)</strong>
+                <p style={{ color: '#94a3b8', fontSize: '0.72rem', margin: '0 0 12px' }}>
+                  Enter clinician-measured values for tooth #{selectedTooth ?? '—'}. These are saved as user-provided report inputs; the app does not extract, verify, or build a 3D tooth model from them.
+                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
+                  {([
+                    ['mesiodistalWidthMm', 'Mesiodistal width (mm)'],
+                    ['buccolingualWidthMm', 'Buccolingual width (mm)'],
+                    ['crownHeightMm', 'Crown height (mm)'],
+                    ['rootLengthMm', 'Root length (mm)'],
+                  ] as const).map(([field, label]) => (
+                    <label key={field} className="form-label">
+                      {label}
+                      <input
+                        type="number"
+                        className="form-input"
+                        min="0.1"
+                        max="100"
+                        step="0.1"
+                        value={toothDimensions[field]}
+                        onChange={event => setToothDimensions(previous => ({
+                          ...previous,
+                          [field]: event.target.value === '' ? '' : Number(event.target.value),
+                        }))}
+                      />
+                    </label>
+                  ))}
+                </div>
               </div>
 
               {/* Bone Shape / Ridge Width */}
@@ -617,6 +638,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                   value={boneShape}
                   onChange={e => setBoneShape(e.target.value as BoneShapeType)}
                 >
+                  <option value="Not assessed">Not assessed from imaging</option>
                   <option value="Type A (Abundant)">Type A: Abundant bone (&gt;6mm width, &gt;12mm height)</option>
                   <option value="Type B (Barely Sufficient)">Type B: Barely sufficient (5-6mm width, 10-12mm height)</option>
                   <option value="Type C (Compromised)">Type C: Compromised ridge (&lt;5mm width, graft recommended)</option>
@@ -729,7 +751,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Instrument Selection</h3>
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '20px' }}>
-              Choose calibrated stereotactic handpiece tool, bur diameter, depth stopper length, and motor torque limits.
+              Enter the planned instrument configuration. No calibration, tracking, or motor telemetry is connected.
             </p>
 
             {/* Instrument Type Grid */}
@@ -773,17 +795,17 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Wrench size={18} color="#00d4ff" />
-                  <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Calibrated Instrument Specs</h4>
+                  <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Instrument plan specifications</h4>
                 </div>
                 <span style={{ 
                   fontSize: '0.72rem', 
-                  color: '#10b981', 
+                  color: '#94a3b8',
                   fontWeight: 700, 
                   display: 'flex', 
                   alignItems: 'center', 
                   gap: '4px' 
                 }}>
-                  <CheckCircle2 size={14} /> OPTICAL TRACKER PAIRING VERIFIED
+                  <CheckCircle2 size={14} /> NO TRACKING DEVICE CONNECTED
                 </span>
               </div>
 
@@ -850,7 +872,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Risk Structures / Safety Zones</h3>
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '20px' }}>
-              Select critical neurovascular and anatomical structures to monitor. The system enforces dynamic visual overlays and emergency acoustic alarms.
+              Select structures for case review only. Selections do not indicate detection, tracking, proximity, or a safety assessment.
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '14px' }}>
@@ -881,7 +903,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
 
                       {risk.enabled && (
                         <span className="badge-status badge-amber" style={{ fontSize: '0.65rem' }}>
-                          MONITORED
+                          SELECTED
                         </span>
                       )}
                     </div>
@@ -890,32 +912,6 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                       {risk.description}
                     </p>
 
-                    {risk.enabled && (
-                      <div style={{
-                        background: 'rgba(5, 11, 20, 0.7)',
-                        padding: '8px 10px',
-                        borderRadius: '6px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between'
-                      }}>
-                        <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Safe Zone Buffer:</span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <input
-                            type="range"
-                            min="0.5"
-                            max="4.0"
-                            step="0.5"
-                            value={risk.safeMarginMm}
-                            onChange={e => updateRiskMargin(risk.structure, parseFloat(e.target.value))}
-                            style={{ width: '80px', accentColor: '#f59e0b', cursor: 'pointer' }}
-                          />
-                          <span className="font-mono-telemetry" style={{ fontSize: '0.78rem', color: '#fbbf24', fontWeight: 700, minWidth: '46px' }}>
-                            {risk.safeMarginMm.toFixed(1)} mm
-                          </span>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 );
               })}
@@ -959,22 +955,26 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <ArrowRight size={16} />
             </button>
           ) : (
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleFinishWizard}
-              style={{ 
-                padding: '12px 28px', 
-                fontSize: '0.95rem',
-                background: 'linear-gradient(135deg, #10b981 0%, #00d4ff 100%)',
-                color: '#050b14',
-                boxShadow: '0 0 20px rgba(0, 212, 255, 0.4)'
-              }}
-            >
-              <Sparkles size={18} />
-              <span>Generate Navigation Configuration Summary</span>
-              <ArrowRight size={18} />
-            </button>
+            <>
+              {saveError && <p role="alert" style={{ color: '#fca5a5', marginRight: '12px' }}>{saveError}</p>}
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={handleFinishWizard}
+                disabled={isSaving}
+                style={{
+                  padding: '12px 28px',
+                  fontSize: '0.95rem',
+                  background: 'linear-gradient(135deg, #10b981 0%, #00d4ff 100%)',
+                  color: '#050b14',
+                  boxShadow: '0 0 20px rgba(0, 212, 255, 0.4)'
+                }}
+              >
+                <Sparkles size={18} />
+                <span>{isSaving ? 'Saving case…' : 'Save case configuration'}</span>
+                <ArrowRight size={18} />
+              </button>
+            </>
           )}
         </div>
       </div>

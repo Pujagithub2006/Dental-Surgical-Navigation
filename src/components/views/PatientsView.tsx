@@ -88,7 +88,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
                   }}>
                     {patient.patientCode}
                   </span>
-                  <span className={`badge-status ${patient.riskCategory === 'High Risk' ? 'badge-rose' : patient.riskCategory === 'Moderate Risk' ? 'badge-amber' : 'badge-emerald'}`}>
+                  <span className={`badge-status ${patient.riskCategory === 'High Risk' ? 'badge-rose' : patient.riskCategory === 'Moderate Risk' ? 'badge-amber' : patient.riskCategory === 'Not assessed' ? 'badge-cyan' : 'badge-emerald'}`}>
                     {patient.riskCategory}
                   </span>
                 </div>
@@ -104,7 +104,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
               <div style={{ textAlign: 'right' }}>
                 <span style={{ 
                   fontSize: '0.72rem', 
-                  color: '#10b981', 
+                  color: patient.cbctScanStatus === 'Required' ? '#fbbf24' : '#94a3b8',
                   fontWeight: 700, 
                   display: 'flex', 
                   alignItems: 'center', 

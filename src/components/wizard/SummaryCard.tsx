@@ -6,11 +6,6 @@ import {
   Cpu, 
   ArrowRight, 
   Edit3, 
-  Share2, 
-  Download,
-  AlertTriangle,
-  FileCheck2,
-  Activity,
   Layers
 } from 'lucide-react';
 import { SurgicalCaseConfig, PatientProfile, DoctorProfile } from '../../types';
@@ -49,8 +44,8 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <span className="badge-status badge-cyan">Navigation Configuration Card</span>
-              <span style={{ fontSize: '0.75rem', color: '#10b981', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}>
-                <CheckCircle2 size={14} /> STEREO-OPTICAL CALIBRATION VERIFIED
+              <span style={{ fontSize: '0.75rem', color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}>
+                <CheckCircle2 size={14} /> PLANNING RECORD ONLY
               </span>
             </div>
 
@@ -73,7 +68,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
               }}
             >
               <Crosshair size={18} strokeWidth={2.5} />
-              <span>Launch Real-Time 3D Navigation</span>
+              <span>Open Synchronized Video Review</span>
             </button>
           </div>
         </div>
@@ -95,7 +90,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
             <Cpu size={20} color="#00d4ff" />
             <div>
               <span style={{ fontSize: '0.68rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700, display: 'block' }}>
-                GENERATED NAVIGATION MODE
+                CASE DATA STATUS
               </span>
               <span className="font-mono-telemetry" style={{ fontSize: '0.95rem', fontWeight: 700, color: '#38bdf8' }}>
                 {config.navigationMode}
@@ -105,12 +100,8 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
 
           <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
             <div>
-              <span style={{ fontSize: '0.65rem', color: '#64748b', display: 'block' }}>TARGET ACCURACY</span>
-              <span className="font-mono-telemetry" style={{ color: '#10b981', fontWeight: 700, fontSize: '0.85rem' }}>±0.15 mm / 0.5°</span>
-            </div>
-            <div>
-              <span style={{ fontSize: '0.65rem', color: '#64748b', display: 'block' }}>STEREO IR FIDUCIALS</span>
-              <span className="font-mono-telemetry" style={{ color: '#00d4ff', fontWeight: 700, fontSize: '0.85rem' }}>{config.opticalFiducialsRequired} Marker Array</span>
+              <span style={{ fontSize: '0.65rem', color: '#64748b', display: 'block' }}>AUTOMATIC NAVIGATION</span>
+              <span className="font-mono-telemetry" style={{ color: '#fbbf24', fontWeight: 700, fontSize: '0.85rem' }}>Unavailable</span>
             </div>
           </div>
         </div>
@@ -221,15 +212,15 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
         </div>
       </div>
 
-      {/* Monitored Risk Structures & Safety Zones */}
+      {/* User-selected structures for review */}
       <div className="medical-card" style={{ padding: '22px', marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <ShieldAlert size={20} color="#f59e0b" />
             <div>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Monitored Risk Structures & Safety Zones</h3>
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Structures Selected for Review</h3>
               <p style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
-                Active stereotactic barriers configured to trigger acoustic deceleration and optical HUD alerts.
+                Selection is not detection, tracking, proximity measurement, or safety monitoring.
               </p>
             </div>
           </div>
@@ -268,7 +259,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
                   borderRadius: '4px',
                   fontWeight: 600
                 }}>
-                  Buffer: {risk.safeMarginMm} mm
+                  Structure selected for review
                 </span>
               </div>
               <p style={{ fontSize: '0.7rem', color: '#94a3b8', lineHeight: 1.3 }}>
@@ -276,6 +267,11 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
               </p>
             </div>
           ))}
+          {activeRisks.length === 0 && (
+            <p style={{ color: '#94a3b8', fontSize: '0.78rem' }}>
+              No structures selected. CBCT segmentation and proximity analysis are unavailable.
+            </p>
+          )}
         </div>
       </div>
 
@@ -284,7 +280,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Layers size={18} color="#a78bfa" />
-            <h4 style={{ fontSize: '1rem', fontWeight: 700 }}>Patient Anatomy Parameters</h4>
+            <h4 style={{ fontSize: '1rem', fontWeight: 700 }}>Clinician-entered CBCT report fields</h4>
           </div>
           <button
             onClick={() => onEditStep(4)}
@@ -298,12 +294,12 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', fontSize: '0.8rem' }}>
           <div style={{ background: 'var(--bg-surface)', padding: '10px', borderRadius: '8px' }}>
-            <span style={{ color: '#64748b', fontSize: '0.7rem', display: 'block' }}>BONE DENSITY</span>
+            <span style={{ color: '#64748b', fontSize: '0.7rem', display: 'block' }}>BONE DENSITY (REPORT INPUT)</span>
             <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{config.anatomy.boneDensity}</span>
           </div>
 
           <div style={{ background: 'var(--bg-surface)', padding: '10px', borderRadius: '8px' }}>
-            <span style={{ color: '#64748b', fontSize: '0.7rem', display: 'block' }}>BONE MORPHOLOGY</span>
+            <span style={{ color: '#64748b', fontSize: '0.7rem', display: 'block' }}>BONE MORPHOLOGY (REPORT INPUT)</span>
             <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{config.anatomy.boneShape}</span>
           </div>
 
@@ -321,6 +317,20 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
             </span>
           </div>
         </div>
+        <div style={{ marginTop: '12px', padding: '10px', border: '1px solid var(--border-subtle)', borderRadius: '8px', color: '#94a3b8', fontSize: '0.75rem' }}>
+          {config.anatomy.toothDimensions
+            ? <>
+              Tooth #{config.anatomy.toothDimensions.toothNumber} dimensions entered from report:{' '}
+              {[
+                ['MD width', config.anatomy.toothDimensions.mesiodistalWidthMm],
+                ['BL width', config.anatomy.toothDimensions.buccolingualWidthMm],
+                ['Crown height', config.anatomy.toothDimensions.crownHeightMm],
+                ['Root length', config.anatomy.toothDimensions.rootLengthMm],
+              ].filter(([, value]) => value !== undefined).map(([label, value]) => `${label} ${value} mm`).join(' · ')}.
+              {' '}These values are not extracted or verified by the application.
+            </>
+            : 'No tooth dimensions were entered. This application does not derive tooth size or 3D anatomy from uploaded CBCT files.'}
+        </div>
       </div>
 
       {/* Action Footer */}
@@ -335,20 +345,12 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
 
         <div style={{ display: 'flex', gap: '12px' }}>
           <button
-            onClick={() => alert(`Exporting DICOM Surgical Guide Protocol (${config.caseNumber}) to hospital PACS archive.`)}
-            className="btn-secondary"
-          >
-            <Download size={16} />
-            <span>Export DICOM Protocol</span>
-          </button>
-
-          <button
             onClick={onLaunchNavigation}
             className="btn-primary"
             style={{ padding: '12px 28px', fontSize: '0.95rem' }}
           >
             <Crosshair size={18} />
-            <span>Enter Real-Time 3D Surgical Navigation</span>
+            <span>Open Synchronized Video Review</span>
             <ArrowRight size={18} />
           </button>
         </div>
