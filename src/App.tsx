@@ -1,17 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  ClinicSetup, 
-  DoctorProfile, 
-  PatientProfile, 
-  SurgicalCaseConfig, 
-  ActiveTab 
-} from './types';
-import { 
-  initialClinicSetup, 
-  sampleDoctors, 
-  samplePatients, 
-  sampleCases 
-} from './data/mockData';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ClinicSetup, DoctorProfile, PatientProfile, SurgicalCaseConfig, ActiveTab } from './types';
+import { initialClinicSetup } from './data/defaults';
+import { api, setSessionToken, type DoctorRegistration } from './api';
+import { AuthGate } from './components/AuthGate';
 import { NavigationSidebar } from './components/NavigationSidebar';
 import { TopHeader } from './components/TopHeader';
 import { DashboardView } from './components/views/DashboardView';
@@ -20,90 +11,196 @@ import { PatientsView } from './components/views/PatientsView';
 import { CasesView } from './components/views/CasesView';
 import { ReportsView } from './components/views/ReportsView';
 import { OnboardingMaster } from './components/onboarding/OnboardingMaster';
-import { SurgicalNavigationTheater } from './components/navigation3d/SurgicalNavigationTheater';
-import { CaseWizard } from './components/wizard/CaseWizard';
+import { SurgicalVideoNavigation } from './components/navigation3d/SurgicalVideoNavigation';
+
+const THEME_STORAGE_KEY = 'dental-navigation-theme';
+
+const getSavedTheme = (): 'dark' | 'light' => {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+};
 
 export const App: React.FC = () => {
-  // Global State
   const [clinic, setClinic] = useState<ClinicSetup>(initialClinicSetup);
-  const [doctors, setDoctors] = useState<DoctorProfile[]>(sampleDoctors);
-  const [patients, setPatients] = useState<PatientProfile[]>(samplePatients);
-  const [cases, setCases] = useState<SurgicalCaseConfig[]>(sampleCases);
-
+  const [doctors, setDoctors] = useState<DoctorProfile[]>([]);
+  const [patients, setPatients] = useState<PatientProfile[]>([]);
+  const [cases, setCases] = useState<SurgicalCaseConfig[]>([]);
+  const [currentDoctor, setCurrentDoctor] = useState<DoctorProfile | null>(null);
+  const [currentCase, setCurrentCase] = useState<SurgicalCaseConfig | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
-  const [currentDoctor, setCurrentDoctor] = useState<DoctorProfile>(sampleDoctors[0]);
-  const [currentCase, setCurrentCase] = useState<SurgicalCaseConfig>(sampleCases[0]);
-
-  // Modal / Wizard overlay for New Surgical Case
   const [wizardPatient, setWizardPatient] = useState<PatientProfile | null>(null);
+  const [theme, setTheme] = useState<'dark' | 'light'>(getSavedTheme);
+  const [apiError, setApiError] = useState('');
+  const [loadingData, setLoadingData] = useState(false);
 
-  // App Theme: 'dark' (Hospital Surgical Theater Navy) or 'light' (Clinical Consultation)
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [audioAlarmEnabled, setAudioAlarmEnabled] = useState<boolean>(true);
-
-  // Apply theme data attribute to document body
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Theme still applies for this session when storage is unavailable.
+    }
   }, [theme]);
 
-  // Handler: Start New Case Wizard from anywhere
+  const handleAuthenticated = useCallback((doctor: DoctorProfile) => {
+    setCurrentDoctor(doctor);
+    setApiError('');
+    setLoadingData(true);
+  }, []);
+
+  useEffect(() => {
+    if (!currentDoctor) return;
+    let active = true;
+    Promise.all([api.doctors(), api.patients(), api.cases(), api.clinic()])
+      .then(([doctorResult, patientResult, caseResult, clinicResult]) => {
+        if (!active) return;
+        setDoctors(doctorResult.doctors);
+        setPatients(patientResult.patients);
+        setCases(caseResult.cases);
+        setClinic(clinicResult.clinic || initialClinicSetup);
+      })
+      .catch(error => {
+        if (active) setApiError(error instanceof Error ? error.message : 'Could not load persisted records.');
+      })
+      .finally(() => {
+        if (active) setLoadingData(false);
+      });
+    return () => { active = false; };
+  }, [currentDoctor]);
+
   const handleStartNewCase = (patient?: PatientProfile) => {
-    setWizardPatient(patient || patients[0]);
+    setWizardPatient(patient || patients[0] || null);
     setActiveTab('onboarding');
   };
 
-  // Handler: Launch Live Navigation Session
   const handleLaunchNavigation = (caseConfig: SurgicalCaseConfig) => {
     setCurrentCase(caseConfig);
     setActiveTab('navigation-session');
     setWizardPatient(null);
   };
 
-  // Handler: Save New or Updated Case
-  const handleSaveCase = (newCase: SurgicalCaseConfig) => {
-    setCases(prev => {
-      const exists = prev.findIndex(c => c.id === newCase.id);
-      if (exists >= 0) {
-        const updated = [...prev];
-        updated[exists] = newCase;
-        return updated;
-      }
-      return [newCase, ...prev];
-    });
+  const handleRegisterDoctor = async (profile: DoctorProfile, password: string): Promise<DoctorProfile> => {
+    const data: DoctorRegistration = {
+      name: profile.name,
+      email: profile.email,
+      password,
+      licenseNumber: profile.licenseNumber,
+      specialization: profile.specialization,
+      yearsExperience: profile.yearsExperience,
+      assignedRoom: profile.assignedRoom,
+      avatarUrl: profile.avatarUrl,
+    };
+    try {
+      const result = await api.addDoctor(data);
+      setDoctors(previous => [...previous, result.doctor]);
+      return result.doctor;
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : 'Could not register doctor.');
+      throw error;
+    }
   };
 
-  const activePatientForCurrentCase = patients.find(p => p.id === currentCase.patientId) || patients[0];
-  const activeDoctorForCurrentCase = doctors.find(d => d.id === currentCase.doctorId) || doctors[0];
+  const handleCreatePatient = async (patient: PatientProfile, cbctFile?: File) => {
+    try {
+      const result = await api.addPatient(patient);
+      if (cbctFile) await api.uploadCbct(result.patient.id, cbctFile);
+      const refreshed = cbctFile ? (await api.patients()).patients : null;
+      const storedPatient = refreshed?.find(item => item.id === result.patient.id) || result.patient;
+      setPatients(previous => [...previous, storedPatient]);
+      return storedPatient;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not save patient record.';
+      try {
+        const { patients: storedPatients } = await api.patients();
+        setPatients(storedPatients);
+      } catch {
+        setApiError(`${message} Patient records could not be reloaded.`);
+        throw error;
+      }
+      setApiError(message);
+      throw error;
+    }
+  };
+
+  const handleUploadCbct = async (patientId: string, file: File) => {
+    try {
+      await api.uploadCbct(patientId, file);
+      const { patients: storedPatients } = await api.patients();
+      setPatients(storedPatients);
+      const uploadedPatient = storedPatients.find(item => item.id === patientId);
+      if (!uploadedPatient) throw new Error('Uploaded patient record could not be reloaded.');
+      return uploadedPatient;
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : 'CBCT upload failed.');
+      throw error;
+    }
+  };
+
+  const handleSaveCase = async (caseConfig: SurgicalCaseConfig) => {
+    try {
+      const result = await api.addCase(caseConfig);
+      setCases(previous => [result.case, ...previous]);
+      setApiError('');
+      return result.case;
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : 'Could not save surgical case.');
+      throw error;
+    }
+  };
+
+  const handleSaveClinic = async (clinicData: ClinicSetup) => {
+    try {
+      const result = await api.saveClinic(clinicData);
+      setClinic(result.clinic);
+      setApiError('');
+      return result.clinic;
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : 'Could not save clinic profile.');
+      throw error;
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+    } finally {
+      setSessionToken(null);
+      setCurrentDoctor(null);
+      setCurrentCase(null);
+      setDoctors([]);
+      setPatients([]);
+      setCases([]);
+      setActiveTab('dashboard');
+    }
+  };
+
+  if (!currentDoctor) return <AuthGate onAuthenticated={handleAuthenticated} />;
+  if (loadingData) return <main className="auth-gate"><p>Loading records from the local database…</p></main>;
 
   return (
     <div className="app-container">
-      {/* 1. Left Sidebar Navigation */}
       <NavigationSidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         clinic={clinic}
-        activeCaseCount={cases.filter(c => c.status === 'Planned' || c.status === 'Navigation Active').length}
+        savedCaseCount={cases.length}
       />
-
-      {/* 2. Main Workspace */}
       <div className="main-content">
-        {/* Top Navbar */}
         <TopHeader
           currentDoctor={currentDoctor}
-          doctors={doctors}
-          onSelectDoctor={setCurrentDoctor}
           onOpenNewCase={() => handleStartNewCase()}
           theme={theme}
           setTheme={setTheme}
-          audioAlarmEnabled={audioAlarmEnabled}
-          setAudioAlarmEnabled={setAudioAlarmEnabled}
+          onLogout={() => { void handleLogout(); }}
         />
-
-        {/* View Routing */}
+        {apiError && <div className="api-error" role="alert">{apiError}</div>}
         <main style={{ flex: 1, minHeight: 0 }}>
           {activeTab === 'dashboard' && (
             <DashboardView
-              clinic={clinic}
               doctors={doctors}
               patients={patients}
               cases={cases}
@@ -112,35 +209,31 @@ export const App: React.FC = () => {
               onNavigateToOnboarding={() => setActiveTab('onboarding')}
             />
           )}
-
           {activeTab === 'onboarding' && (
             <OnboardingMaster
               clinic={clinic}
-              onUpdateClinic={setClinic}
+              onUpdateClinic={handleSaveClinic}
               doctors={doctors}
-              onUpdateDoctors={setDoctors}
+              onRegisterDoctor={handleRegisterDoctor}
               patients={patients}
-              onUpdatePatients={setPatients}
+              onCreatePatient={handleCreatePatient}
+              onUploadCbct={handleUploadCbct}
               onSaveCase={handleSaveCase}
               onLaunchNavigation={handleLaunchNavigation}
+              initialPatient={wizardPatient}
+              currentDoctor={currentDoctor}
             />
           )}
-
           {activeTab === 'doctors' && (
-            <DoctorsView
-              doctors={doctors}
-              onOpenDoctorSetup={() => setActiveTab('onboarding')}
-            />
+            <DoctorsView doctors={doctors} onOpenDoctorSetup={() => setActiveTab('onboarding')} />
           )}
-
           {activeTab === 'patients' && (
             <PatientsView
               patients={patients}
-              onCreateNewCase={(patient) => handleStartNewCase(patient)}
+              onCreateNewCase={patient => handleStartNewCase(patient)}
               onOpenPatientSetup={() => setActiveTab('onboarding')}
             />
           )}
-
           {activeTab === 'cases' && (
             <CasesView
               cases={cases}
@@ -150,23 +243,16 @@ export const App: React.FC = () => {
               onLaunchNewCaseWizard={() => handleStartNewCase()}
             />
           )}
-
-          {activeTab === 'navigation-session' && (
-            <SurgicalNavigationTheater
+          {activeTab === 'navigation-session' && currentCase && (
+            <SurgicalVideoNavigation
+              key={currentCase.id}
               caseConfig={currentCase}
-              patient={activePatientForCurrentCase}
-              doctor={activeDoctorForCurrentCase}
-              audioAlarmEnabled={audioAlarmEnabled}
+              patient={patients.find(item => item.id === currentCase.patientId)}
               onExitNavigation={() => setActiveTab('cases')}
             />
           )}
-
           {activeTab === 'reports' && (
-            <ReportsView
-              cases={cases}
-              patients={patients}
-              doctors={doctors}
-            />
+            <ReportsView cases={cases} patients={patients} doctors={doctors} />
           )}
         </main>
       </div>

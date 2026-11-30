@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "api": "python server/app.py",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test:api": "python -m unittest discover -s tests",
     "preview": "vite preview"
   },
   "dependencies": {

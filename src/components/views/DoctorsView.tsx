@@ -42,7 +42,7 @@ export const DoctorsView: React.FC<DoctorsViewProps> = ({
           </div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Doctor Profile Management</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-            Board-certified surgeons with stereotactic navigation privileges and optical tracking certification.
+            Doctor accounts and self-reported license identifiers stored in the database. License details are not externally verified.
           </p>
         </div>
 
@@ -136,7 +136,7 @@ export const DoctorsView: React.FC<DoctorsViewProps> = ({
               </div>
               <div>
                 <span style={{ fontSize: '0.65rem', color: '#64748b', display: 'block' }}>CASES GUIDED</span>
-                <span className="font-mono-telemetry" style={{ fontWeight: 700, fontSize: '0.85rem', color: '#10b981' }}>{doctor.surgicalCasesCompleted}+</span>
+                <span className="font-mono-telemetry" style={{ fontWeight: 700, fontSize: '0.85rem', color: '#10b981' }}>{doctor.surgicalCasesCompleted}</span>
               </div>
             </div>
 

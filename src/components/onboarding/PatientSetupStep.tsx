@@ -17,7 +17,8 @@ import { PatientProfile } from '../../types';
 
 interface PatientSetupStepProps {
   patients: PatientProfile[];
-  onUpdatePatients: (patients: PatientProfile[]) => void;
+  onCreatePatient: (patient: PatientProfile, cbctFile?: File) => Promise<PatientProfile>;
+  onUploadCbct: (patientId: string, file: File) => Promise<PatientProfile>;
   selectedPatientId: string;
   onSelectPatient: (patient: PatientProfile) => void;
   onCreateNewCase: (patient: PatientProfile) => void;
@@ -26,29 +27,33 @@ interface PatientSetupStepProps {
 
 export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
   patients,
-  onUpdatePatients,
+  onCreatePatient,
+  onUploadCbct,
   selectedPatientId,
   onSelectPatient,
   onCreateNewCase,
   onBack,
 }) => {
   const [showAddForm, setShowAddForm] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [cbctFile, setCbctFile] = useState<File>();
+  const [cbctReportText, setCbctReportText] = useState('');
+  const [uploadingPatientId, setUploadingPatientId] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [uploadErrorPatientId, setUploadErrorPatientId] = useState('');
 
   // New patient state
   const [name, setName] = useState('');
-  const [age, setAge] = useState<number>(52);
-  const [gender, setGender] = useState<PatientProfile['gender']>('Female');
-  const [patientCode, setPatientCode] = useState(`PT-2026-${Math.floor(1000 + Math.random() * 9000)}`);
+  const [age, setAge] = useState<number | ''>('');
+  const [gender, setGender] = useState<PatientProfile['gender'] | ''>('');
+  const [patientCode, setPatientCode] = useState('');
   const [medicalConditionInput, setMedicalConditionInput] = useState('');
-  const [medicalHistory, setMedicalHistory] = useState<string[]>([
-    'Hypertension (Stage 1)',
-    'Penicillin allergy (Mild)'
-  ]);
+  const [medicalHistory, setMedicalHistory] = useState<string[]>([]);
+  const [allergyInput, setAllergyInput] = useState('');
+  const [allergies, setAllergies] = useState<string[]>([]);
   const [previousProcedureInput, setPreviousProcedureInput] = useState('');
-  const [previousProcedures, setPreviousProcedures] = useState<string[]>([
-    'Surgical Extraction #30 (2024)',
-    'Endodontic therapy #19'
-  ]);
+  const [previousProcedures, setPreviousProcedures] = useState<string[]>([]);
 
   const handleAddCondition = () => {
     if (medicalConditionInput.trim()) {
@@ -72,28 +77,44 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
     setPreviousProcedures(previousProcedures.filter((_, i) => i !== index));
   };
 
-  const handleSavePatient = (e: React.FormEvent) => {
+  const handleSavePatient = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name) return;
+    if (!name.trim() || !patientCode.trim() || age === '' || !gender) return;
 
     const newPatient: PatientProfile = {
-      id: `pat-${Date.now()}`,
+      id: `pat-${crypto.randomUUID()}`,
       patientCode,
       name,
-      age: Number(age),
+      age,
       gender,
       medicalHistory: [...medicalHistory],
-      allergies: ['Penicillin (Moderate rash)'],
+      allergies: [...allergies],
       previousProcedures: [...previousProcedures],
-      cbctScanDate: '2026-10-06',
-      cbctScanResolution: '0.125 mm Voxel High-Res',
-      cbctScanStatus: 'Uploaded & Segmented',
-      riskCategory: medicalHistory.length > 2 ? 'High Risk' : 'Moderate Risk',
+      cbctReportText,
+      cbctScanDate: '',
+      cbctScanResolution: 'Not provided',
+      cbctScanStatus: cbctFile ? 'Pending Segmentation' : 'Required',
+      riskCategory: 'Not assessed',
     };
 
-    onUpdatePatients([...patients, newPatient]);
-    onSelectPatient(newPatient);
-    setShowAddForm(false);
+    setSaving(true);
+    setFormError('');
+    try {
+      const savedPatient = await onCreatePatient(newPatient, cbctFile);
+      onSelectPatient(savedPatient);
+      setShowAddForm(false);
+      setName('');
+      setPatientCode('');
+      setMedicalHistory([]);
+      setAllergies([]);
+      setPreviousProcedures([]);
+      setCbctFile(undefined);
+      setCbctReportText('');
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not save patient.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const currentSelectedPatient = patients.find(p => p.id === selectedPatientId) || patients[0];
@@ -109,7 +130,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
           <div>
             <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Patient Profile Management</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
-              Maintain patient surgical dossiers, systemic health contraindications, volumetric 3D CBCT models, and launch stereotactic case planning.
+              Store patient details and CBCT files. This app does not segment imaging or derive anatomy measurements.
             </p>
           </div>
 
@@ -135,6 +156,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
             )}
           </div>
         </div>
+
       </div>
 
       {/* Add New Patient Form Modal / Accordion */}
@@ -174,12 +196,12 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                 <label className="form-label">Age *</label>
                 <input
                   type="number"
-                  min="1"
+                  min="0"
                   max="120"
                   className="form-input font-mono-telemetry"
                   required
                   value={age}
-                  onChange={e => setAge(parseInt(e.target.value) || 0)}
+                  onChange={e => setAge(e.target.value === '' ? '' : parseInt(e.target.value))}
                 />
               </div>
 
@@ -188,8 +210,10 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                 <select
                   className="form-input"
                   value={gender}
-                  onChange={e => setGender(e.target.value as PatientProfile['gender'])}
+                  required
+                  onChange={e => setGender(e.target.value as PatientProfile['gender'] | '')}
                 >
+                  <option value="">Select…</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
@@ -269,6 +293,64 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
               </div>
             </div>
 
+            <div style={{ marginBottom: '16px' }}>
+              <label className="form-label">Allergies / Adverse Reactions</label>
+              <div style={{ display: 'flex', gap: '10px', marginBottom: '8px' }}>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Enter reported allergy or reaction"
+                  value={allergyInput}
+                  onChange={e => setAllergyInput(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && allergyInput.trim()) {
+                      e.preventDefault();
+                      setAllergies([...allergies, allergyInput.trim()]);
+                      setAllergyInput('');
+                    }
+                  }}
+                />
+                <button type="button" className="btn-secondary" onClick={() => {
+                  if (allergyInput.trim()) {
+                    setAllergies([...allergies, allergyInput.trim()]);
+                    setAllergyInput('');
+                  }
+                }}>Add Allergy</button>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {allergies.map((allergy, index) => (
+                  <span key={index} className="badge-status badge-rose" onClick={() => setAllergies(allergies.filter((_, itemIndex) => itemIndex !== index))} title="Click to remove">
+                    {allergy} ✕
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
+              <label className="form-label">CBCT scan or radiology report (DICOM, ZIP, PDF, NIfTI, or text)</label>
+              <input
+                type="file"
+                className="form-input"
+                accept=".dcm,.dicom,.zip,.pdf,.txt,.nii,.nii.gz"
+                onChange={event => setCbctFile(event.currentTarget.files?.[0])}
+              />
+              {cbctFile && <p style={{ color: '#94a3b8', fontSize: '0.75rem' }}>{cbctFile.name} · a single DICOM image or one-series DICOM ZIP can be reviewed as source slices; segmentation and anatomy analysis are unavailable.</p>}
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
+              <label className="form-label">CBCT report text / clinician-entered findings</label>
+              <textarea
+                className="form-input"
+                rows={4}
+                maxLength={100000}
+                value={cbctReportText}
+                onChange={event => setCbctReportText(event.target.value)}
+                placeholder="Paste report text or enter findings. The app stores this text; it does not interpret it or derive measurements."
+              />
+            </div>
+
+            {formError && <p role="alert" style={{ color: '#fca5a5' }}>{formError}</p>}
+
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 type="button"
@@ -280,8 +362,9 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
               <button
                 type="submit"
                 className="btn-primary"
+                disabled={saving}
               >
-                Register Patient & Save
+                {saving ? 'Saving patient…' : 'Register Patient & Save'}
               </button>
             </div>
           </form>
@@ -312,7 +395,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                     }}>
                       {patient.patientCode}
                     </span>
-                    <span className={`badge-status ${patient.riskCategory === 'High Risk' ? 'badge-rose' : patient.riskCategory === 'Moderate Risk' ? 'badge-amber' : 'badge-emerald'}`}>
+                    <span className={`badge-status ${patient.riskCategory === 'High Risk' ? 'badge-rose' : patient.riskCategory === 'Moderate Risk' ? 'badge-amber' : patient.riskCategory === 'Not assessed' ? 'badge-cyan' : 'badge-emerald'}`}>
                       {patient.riskCategory}
                     </span>
                   </div>
@@ -328,7 +411,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                 <div style={{ textAlign: 'right' }}>
                   <span style={{ 
                     fontSize: '0.7rem', 
-                    color: '#10b981', 
+                    color: patient.cbctScanStatus === 'Required' ? '#fbbf24' : '#94a3b8',
                     fontWeight: 700, 
                     display: 'flex', 
                     alignItems: 'center', 
@@ -409,7 +492,28 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                   <PlusCircle size={15} />
                   <span>Create New Surgical Case</span>
                 </button>
+                <label className="btn-secondary" style={{ padding: '6px 10px', fontSize: '0.72rem', position: 'relative', overflow: 'hidden' }}>
+                  {uploadingPatientId === patient.id ? 'Uploading…' : 'Attach CBCT'}
+                  <input
+                    type="file"
+                    accept=".dcm,.dicom,.zip,.pdf,.txt,.nii,.nii.gz"
+                    disabled={Boolean(uploadingPatientId)}
+                    onChange={event => {
+                      const file = event.currentTarget.files?.[0];
+                      event.currentTarget.value = '';
+                      if (!file) return;
+                      setUploadingPatientId(patient.id);
+                      setUploadError('');
+                      setUploadErrorPatientId(patient.id);
+                      void onUploadCbct(patient.id, file)
+                        .catch(error => setUploadError(error instanceof Error ? error.message : 'CBCT upload failed.'))
+                        .finally(() => setUploadingPatientId(''));
+                    }}
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+                  />
+                </label>
               </div>
+              {uploadError && uploadErrorPatientId === patient.id && <p role="alert" style={{ color: '#fca5a5' }}>{uploadError}</p>}
             </div>
           );
         })}

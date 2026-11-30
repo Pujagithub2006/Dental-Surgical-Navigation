@@ -1,15 +1,7 @@
 import React, { useState } from 'react';
 import { 
-  FolderKanban, 
-  Crosshair, 
   Play, 
-  PlusCircle, 
-  CheckCircle2, 
-  Clock, 
-  Calendar,
-  Layers,
-  Wrench,
-  ShieldAlert
+  PlusCircle
 } from 'lucide-react';
 import { SurgicalCaseConfig, PatientProfile, DoctorProfile } from '../../types';
 
@@ -37,12 +29,12 @@ export const CasesView: React.FC<CasesViewProps> = ({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '14px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span className="badge-status badge-cyan">Navigation Pipeline</span>
-            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>• Stereotactic Planning & Live Operating Rigs</span>
+            <span className="badge-status badge-cyan">Saved case records</span>
+            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>• Planning inputs and case-linked video review</span>
           </div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Surgical Cases & Navigation Board</h1>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Surgical Cases</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-            Track planned surgical osteotomies, tissue manipulations, and active stereotactic cases.
+            Review saved procedure inputs. Live surgical tracking and stereotactic guidance are unavailable.
           </p>
         </div>
 
@@ -73,7 +65,7 @@ export const CasesView: React.FC<CasesViewProps> = ({
               transition: 'all 0.15s'
             }}
           >
-            {status}
+            {status === 'Navigation Active' ? 'Saved "Navigation Active" status (not live)' : status}
           </button>
         ))}
       </div>
@@ -83,16 +75,13 @@ export const CasesView: React.FC<CasesViewProps> = ({
         {filtered.map(caseItem => {
           const patient = patients.find(p => p.id === caseItem.patientId) || patients[0];
           const doctor = doctors.find(d => d.id === caseItem.doctorId) || doctors[0];
-          const isLive = caseItem.status === 'Navigation Active';
-
           return (
             <div
               key={caseItem.id}
               className="medical-card"
               style={{
                 padding: '20px',
-                border: isLive ? '2px solid #00d4ff' : '1px solid var(--border-subtle)',
-                boxShadow: isLive ? '0 0 24px rgba(0, 212, 255, 0.2)' : 'none'
+                border: '1px solid var(--border-subtle)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '14px' }}>
@@ -108,8 +97,8 @@ export const CasesView: React.FC<CasesViewProps> = ({
                     }}>
                       {caseItem.caseNumber}
                     </span>
-                    <span className={`badge-status ${isLive ? 'badge-rose' : 'badge-cyan'}`}>
-                      {caseItem.status}
+                    <span className="badge-status badge-cyan">
+                      {caseItem.status === 'Navigation Active' ? 'Saved status: Navigation Active (not live)' : caseItem.status}
                     </span>
                     <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                       Created: {caseItem.createdAt}
@@ -130,7 +119,7 @@ export const CasesView: React.FC<CasesViewProps> = ({
                   style={{ padding: '10px 22px', fontSize: '0.875rem' }}
                 >
                   <Play size={16} />
-                  <span>Launch 3D Navigation</span>
+                  <span>Open case review</span>
                 </button>
               </div>
 
@@ -155,8 +144,8 @@ export const CasesView: React.FC<CasesViewProps> = ({
                 </div>
 
                 <div>
-                  <span style={{ color: '#64748b', fontSize: '0.68rem', display: 'block' }}>PLANNED DEPTH</span>
-                  <span className="font-mono-telemetry" style={{ fontWeight: 700, color: '#10b981' }}>{caseItem.plannedDepthMm} mm</span>
+                  <span style={{ color: '#64748b', fontSize: '0.68rem', display: 'block' }}>ENTERED INSTRUMENT LENGTH</span>
+                  <span className="font-mono-telemetry" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{caseItem.instrument.lengthMm} mm · clinician input</span>
                 </div>
 
                 <div>

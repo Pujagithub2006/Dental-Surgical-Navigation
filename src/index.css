@@ -1,5 +1,6 @@
 /* Real-Time Dental Surgical Navigation System - Master Design System */
 :root {
+  color-scheme: dark;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -33,6 +34,7 @@
 }
 
 [data-theme='light'] {
+  color-scheme: light;
   --bg-primary: #f4f6f9;
   --bg-secondary: #ffffff;
   --bg-surface: #f8fafc;
@@ -343,4 +345,201 @@ h1, h2, h3, h4, h5, h6 {
 .radar-sweep-anim {
   animation: radar-sweep 4s linear infinite;
   transform-origin: center center;
+}
+
+.auth-gate {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: #050b14;
+  color: #e2e8f0;
+}
+
+.auth-gate__card {
+  display: grid;
+  width: min(100%, 440px);
+  gap: 14px;
+  padding: 28px;
+  border: 1px solid #26364d;
+  border-radius: 12px;
+  background: #0b1626;
+}
+
+.auth-gate__card h1,
+.auth-gate__card p {
+  margin: 0;
+}
+
+.auth-gate__eyebrow {
+  color: #22d3ee;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.auth-gate__intro,
+.auth-gate__footnote {
+  color: #94a3b8;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.auth-gate__card label {
+  display: grid;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 0.78rem;
+}
+
+.auth-gate__card label span {
+  color: #94a3b8;
+}
+
+.auth-gate__card input,
+.auth-gate__card select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #050b14;
+  color: #f8fafc;
+  font: inherit;
+}
+
+.auth-gate__card button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 6px;
+  background: #22d3ee;
+  color: #050b14;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-gate__card button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.auth-gate__error {
+  color: #fca5a5;
+  font-size: 0.8rem;
+}
+
+[data-theme='light'] [style*="#94a3b8"],
+[data-theme='light'] [style*="#cbd5e1"] {
+  color: var(--text-secondary) !important;
+}
+
+[data-theme='light'] [style*="#f8fafc"] {
+  color: var(--text-primary) !important;
+}
+
+[data-theme='light'] [style*="#00d4ff"] {
+  color: var(--accent-cyan) !important;
+}
+
+[data-theme='light'] .sidebar [style*="rgba(5, 11, 20"],
+[data-theme='light'] .sidebar [style*="rgba(17, 31, 56"] {
+  background: var(--bg-surface) !important;
+}
+
+[data-theme='light'] .video-navigation {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+[data-theme='light'] .video-navigation__header,
+[data-theme='light'] .video-navigation__panel {
+  border-color: var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+[data-theme='light'] .video-navigation__header h1,
+[data-theme='light'] .video-navigation__panel-heading h2,
+[data-theme='light'] .video-navigation__surface h3,
+[data-theme='light'] .research-plan__observation h3,
+[data-theme='light'] .video-navigation__empty strong {
+  color: var(--text-primary);
+}
+
+[data-theme='light'] .video-navigation__header p,
+[data-theme='light'] .video-navigation__panel-heading span,
+[data-theme='light'] .video-navigation__empty,
+[data-theme='light'] .video-navigation__empty span,
+[data-theme='light'] .video-navigation__time,
+[data-theme='light'] .cbct-viewer__metadata,
+[data-theme='light'] .cbct-viewer__plane,
+[data-theme='light'] .cbct-viewer__plane-heading,
+[data-theme='light'] .cbct-viewer__surface-controls label,
+[data-theme='light'] .cbct-viewer__empty,
+[data-theme='light'] .research-plan__coordinates legend,
+[data-theme='light'] .research-plan__coordinates label,
+[data-theme='light'] .research-plan__settings label,
+[data-theme='light'] .research-plan__run,
+[data-theme='light'] .research-plan__metrics,
+[data-theme='light'] .research-plan__metrics small,
+[data-theme='light'] .research-plan__observation p,
+[data-theme='light'] .camera-research__section > p,
+[data-theme='light'] .camera-research__inputs label,
+[data-theme='light'] .camera-research__result,
+[data-theme='light'] .cbct-viewer__slider,
+[data-theme='light'] .video-navigation__disclaimer,
+[data-theme='light'] .video-navigation__estimate,
+[data-theme='light'] .video-navigation__upload-status,
+[data-theme='light'] .video-navigation__report,
+[data-theme='light'] .video-navigation__report pre,
+[data-theme='light'] .video-navigation__unavailable,
+[data-theme='light'] .video-navigation__unavailable strong {
+  color: var(--text-secondary);
+}
+
+[data-theme='light'] .video-navigation__button,
+[data-theme='light'] .video-navigation__icon-button,
+[data-theme='light'] .video-navigation__text-button {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+[data-theme='light'] .video-navigation__button:hover,
+[data-theme='light'] .video-navigation__icon-button:hover,
+[data-theme='light'] .video-navigation__text-button:hover {
+  border-color: var(--border-active);
+  background: var(--bg-surface-hover);
+}
+
+[data-theme='light'] .camera-preview__select select,
+[data-theme='light'] .research-plan__coordinates input,
+[data-theme='light'] .research-plan__settings input,
+[data-theme='light'] .camera-research__inputs input {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+[data-theme='light'] .research-plan__coordinates,
+[data-theme='light'] .cbct-viewer__mesh,
+[data-theme='light'] .camera-preview__view,
+[data-theme='light'] .video-navigation__map,
+[data-theme='light'] .cbct-viewer__image {
+  border-color: var(--border-subtle);
+}
+
+[data-theme='light'] .research-plan__saved,
+[data-theme='light'] .research-plan__observation,
+[data-theme='light'] .camera-research__section,
+[data-theme='light'] .video-navigation__surface {
+  border-color: var(--border-subtle);
+}
+
+[data-theme='light'] .video-navigation__angle,
+[data-theme='light'] .research-plan__run strong,
+[data-theme='light'] .research-plan__metrics strong,
+[data-theme='light'] .video-navigation__report summary {
+  color: var(--accent-cyan);
 }

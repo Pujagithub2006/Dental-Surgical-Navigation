@@ -1,21 +1,17 @@
 import React, { useState } from 'react';
 import { 
-  UserCheck, 
   Plus, 
   ArrowRight, 
   ArrowLeft, 
   Check, 
   Award, 
-  Radio, 
-  Camera, 
   Sparkles,
-  Trash2
 } from 'lucide-react';
 import { DoctorProfile, Specialization } from '../../types';
 
 interface DoctorSetupStepProps {
   doctors: DoctorProfile[];
-  onUpdateDoctors: (doctors: DoctorProfile[]) => void;
+  onRegisterDoctor: (doctor: DoctorProfile, password: string) => Promise<DoctorProfile>;
   onContinue: () => void;
   onBack: () => void;
 }
@@ -30,7 +26,7 @@ const specializations: { value: Specialization; description: string; iconColor: 
 
 export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
   doctors,
-  onUpdateDoctors,
+  onRegisterDoctor,
   onContinue,
   onBack,
 }) => {
@@ -40,48 +36,46 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
   // Form fields for adding new doctor
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=300');
-  const [specialization, setSpecialization] = useState<Specialization>('Implantologist');
-  const [yearsExperience, setYearsExperience] = useState<number>(10);
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [specialization, setSpecialization] = useState<Specialization | ''>('');
+  const [yearsExperience, setYearsExperience] = useState<number>(0);
   const [licenseNumber, setLicenseNumber] = useState('');
-  const [assignedRoom, setAssignedRoom] = useState('OR Suite 1');
+  const [assignedRoom, setAssignedRoom] = useState('');
+  const [password, setPassword] = useState('');
+  const [formError, setFormError] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const handleAddDoctor = (e: React.FormEvent) => {
+  const handleAddDoctor = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email) return;
+    if (!name || !email || !licenseNumber || !specialization || !assignedRoom || password.length < 12) return;
 
     const newDoc: DoctorProfile = {
-      id: `doc-${Date.now()}`,
+      id: `doc-${crypto.randomUUID()}`,
       name,
       email,
-      avatarUrl: avatarUrl || 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=300',
+      avatarUrl,
       specialization,
       yearsExperience: Number(yearsExperience),
-      licenseNumber: licenseNumber || `LIC-MA-${Math.floor(10000 + Math.random() * 90000)}`,
+      licenseNumber,
       surgicalCasesCompleted: 0,
-      trackerCertified: true,
+      trackerCertified: false,
       assignedRoom,
     };
 
-    onUpdateDoctors([...doctors, newDoc]);
-    setSelectedDoctorId(newDoc.id);
-    setShowAddForm(false);
-    // Reset form
-    setName('');
-    setEmail('');
-    setLicenseNumber('');
-  };
-
-  const handleRemoveDoctor = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (doctors.length <= 1) {
-      alert("At least one registered doctor profile is required for surgical navigation safety compliance.");
-      return;
-    }
-    const filtered = doctors.filter(d => d.id !== id);
-    onUpdateDoctors(filtered);
-    if (selectedDoctorId === id && filtered.length > 0) {
-      setSelectedDoctorId(filtered[0].id);
+    setSaving(true);
+    setFormError('');
+    try {
+      const registeredDoctor = await onRegisterDoctor(newDoc, password);
+      setSelectedDoctorId(registeredDoctor.id);
+      setShowAddForm(false);
+      setName('');
+      setEmail('');
+      setLicenseNumber('');
+      setPassword('');
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not register doctor.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -96,7 +90,7 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
           <div>
             <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Doctor Profile Management</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
-              Register licensed clinicians, select surgical specializations, verify tracker certifications, and configure operating theater authorizations.
+              Register doctor accounts and their self-reported profile details. This app does not verify licenses or tracker calibration.
             </p>
           </div>
 
@@ -139,7 +133,7 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
                   type="email"
                   className="form-input"
                   required
-                  placeholder="a.mercer@apexprecisiondental.org"
+                  placeholder="doctor@example.org"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                 />
@@ -186,7 +180,7 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 1fr 1fr', gap: '16px', marginBottom: '16px' }}>
               <div>
                 <label className="form-label">Profile Avatar Image URL</label>
                 <input
@@ -199,13 +193,28 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
               </div>
 
               <div>
-                <label className="form-label">License Number</label>
+                <label className="form-label">License Number *</label>
                 <input
                   type="text"
                   className="form-input font-mono-telemetry"
                   value={licenseNumber}
                   onChange={e => setLicenseNumber(e.target.value)}
-                  placeholder="LIC-MA-44910-IMP"
+                  placeholder="Clinician license number"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="form-label">Account password (12+ characters) *</label>
+                <input
+                  type="password"
+                  className="form-input"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  minLength={12}
+                  maxLength={256}
+                  required
+                  autoComplete="new-password"
                 />
               </div>
 
@@ -214,9 +223,11 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
                 <select
                   className="form-input"
                   value={assignedRoom}
+                  required
                   onChange={e => setAssignedRoom(e.target.value)}
                 >
-                  <option value="OR Suite 1">OR Suite 1 (Stereotactic)</option>
+                  <option value="">Select a room…</option>
+                  <option value="OR Suite 1">OR Suite 1</option>
                   <option value="OR Suite 2">OR Suite 2 (Trauma)</option>
                   <option value="OR Suite 3">OR Suite 3 (Microsurgical)</option>
                   <option value="OR Suite 4">OR Suite 4</option>
@@ -224,6 +235,7 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
               </div>
             </div>
 
+            {formError && <p role="alert" style={{ color: '#fca5a5' }}>{formError}</p>}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 type="button"
@@ -235,6 +247,7 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
               <button
                 type="submit"
                 className="btn-primary"
+                disabled={saving}
               >
                 Save Doctor Profile
               </button>
@@ -273,21 +286,6 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
                     <h4 style={{ fontSize: '0.95rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {doctor.name}
                     </h4>
-                    <button
-                      onClick={(e) => handleRemoveDoctor(doctor.id, e)}
-                      title="Remove Doctor"
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: '#64748b',
-                        cursor: 'pointer',
-                        padding: '2px',
-                        display: 'flex',
-                        alignItems: 'center'
-                      }}
-                    >
-                      <Trash2 size={14} />
-                    </button>
                   </div>
                   <p style={{ fontSize: '0.75rem', color: '#94a3b8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {doctor.email}
@@ -316,9 +314,9 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
                   </span>
                 </div>
                 <div>
-                  <span style={{ color: '#64748b', display: 'block', fontSize: '0.65rem' }}>CASES GUIDED</span>
+                  <span style={{ color: '#64748b', display: 'block', fontSize: '0.65rem' }}>CASE COUNT</span>
                   <span className="font-mono-telemetry" style={{ fontWeight: 600, color: '#10b981' }}>
-                    {doctor.surgicalCasesCompleted}+ Navigated
+                    {doctor.surgicalCasesCompleted}
                   </span>
                 </div>
               </div>
@@ -333,7 +331,7 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
               }}>
                 <span className="font-mono-telemetry" style={{ color: '#64748b' }}>{doctor.licenseNumber}</span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#38bdf8' }}>
-                  <Award size={12} /> Optical Certified
+                  <Award size={12} /> {doctor.trackerCertified ? 'Tracker status listed' : 'Not verified'}
                 </span>
               </div>
             </div>
