@@ -53,12 +53,21 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
   const origin = req.headers.origin;
-  if (origin && !ALLOWED_ORIGINS.has(origin)) {
-    return res.status(403).json({ error: 'Request origin is not allowed.' });
-  }
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
+  if (origin) {
+    let originHost = '';
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      originHost = '';
+    }
+    const sameOrigin = originHost !== '' && originHost === req.headers.host;
+    if (!sameOrigin && !ALLOWED_ORIGINS.has(origin)) {
+      return res.status(403).json({ error: 'Request origin is not allowed.' });
+    }
+    if (ALLOWED_ORIGINS.has(origin) || sameOrigin) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+    }
   }
   res.setHeader('Cache-Control', 'no-store');
   next();
