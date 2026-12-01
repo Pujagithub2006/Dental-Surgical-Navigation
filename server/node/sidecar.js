@@ -28,7 +28,9 @@ function spawnSidecar() {
     NAVIGATION_SIDECAR_PORT: String(SIDECAR_PORT),
     NAVIGATION_SIDECAR_TOKEN: TOKEN,
   };
-  const proc = spawn('python', [script], {
+  const pythonBin = process.env.NAVIGATION_PYTHON
+    || (process.platform === 'win32' ? 'python' : 'python3');
+  const proc = spawn(pythonBin, [script], {
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,

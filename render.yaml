@@ -1,0 +1,24 @@
+# Render blueprint — deploys the whole app as ONE Docker web service:
+# React build is served by the Node API, which also spawns the Python
+# imaging sidecar in the same container. SQLite + uploads live on the
+# attached persistent disk at /data.
+#
+# NOTE: persistent disks require a paid instance (Starter or higher).
+# On the free plan remove the `disk` block — data will be ephemeral.
+services:
+  - type: web
+    name: dental-surgical-navigation
+    runtime: docker
+    plan: starter
+    disk:
+      name: dentalnav-data
+      mountPath: /data
+      sizeGB: 1
+    healthCheckPath: /api/status
+    envVars:
+      - key: NAVIGATION_DATA_DIR
+        value: /data
+      - key: NAVIGATION_HOST
+        value: 0.0.0.0
+      - key: NODE_ENV
+        value: production

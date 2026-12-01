@@ -24,7 +24,7 @@ import { ensureSidecar, sidecarRequest, shutdownSidecar } from './sidecar.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const HOST = process.env.NAVIGATION_HOST || '127.0.0.1';
-const PORT = Number(process.env.NAVIGATION_PORT || 8000);
+const PORT = Number(process.env.NAVIGATION_PORT || process.env.PORT || 8000);
 const ALLOWED_ORIGINS = new Set(
   (process.env.NAVIGATION_ALLOWED_ORIGINS ||
     'http://localhost:5173,http://127.0.0.1:5173')
@@ -1170,6 +1170,16 @@ app.delete('/api/auth/sessions', auth, (req, res) => {
     .run(Math.floor(Date.now() / 1000));
   res.json({ ok: true });
 });
+
+// --- Built frontend (production) ---------------------------------------------
+const distDir = path.resolve(__dirname, '..', '..', 'dist');
+if (fs.existsSync(path.join(distDir, 'index.html'))) {
+  app.use(express.static(distDir, { index: false, maxAge: '1h' }));
+  app.get(/^(?!\/api\/).*/, (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
 
 // --- Errors / 404 ---------------------------------------------------------------
 app.use((req, res) => {
