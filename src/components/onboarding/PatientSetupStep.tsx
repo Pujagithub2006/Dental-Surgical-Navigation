@@ -124,7 +124,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
           <span className="badge-status badge-cyan">Hierarchy Level 3</span>
-          <span style={{ fontSize: '0.8rem', color: '#64748b' }}>• Patient Demographics & CBCT Diagnostics</span>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>• Patient Demographics & CBCT Diagnostics</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
           <div>
@@ -161,9 +161,9 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
 
       {/* Add New Patient Form Modal / Accordion */}
       {showAddForm && (
-        <div className="medical-card" style={{ padding: '24px', marginBottom: '24px', border: '2px solid #00d4ff', background: 'rgba(11, 23, 44, 0.95)' }}>
+        <div className="medical-card" style={{ padding: '24px', marginBottom: '24px', border: '2px solid var(--accent-cyan)', background: 'rgba(255, 255, 255, 0.95)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-            <Users size={20} color="#00d4ff" />
+            <Users size={20} color="var(--accent-cyan)" />
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Register Patient Profile</h3>
           </div>
 
@@ -334,7 +334,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                 accept=".dcm,.dicom,.zip,.pdf,.txt,.nii,.nii.gz"
                 onChange={event => setCbctFile(event.currentTarget.files?.[0])}
               />
-              {cbctFile && <p style={{ color: '#94a3b8', fontSize: '0.75rem' }}>{cbctFile.name} · a single DICOM image or one-series DICOM ZIP can be reviewed as source slices; segmentation and anatomy analysis are unavailable.</p>}
+              {cbctFile && <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{cbctFile.name} · a single DICOM image or one-series DICOM ZIP can be reviewed as source slices; segmentation and anatomy analysis are unavailable.</p>}
             </div>
 
             <div style={{ marginBottom: '20px' }}>
@@ -349,7 +349,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
               />
             </div>
 
-            {formError && <p role="alert" style={{ color: '#fca5a5' }}>{formError}</p>}
+            {formError && <p role="alert" style={{ color: 'var(--accent-rose)' }}>{formError}</p>}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
@@ -387,8 +387,8 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span className="font-mono-telemetry" style={{ 
                       fontSize: '0.75rem', 
-                      background: 'rgba(0, 212, 255, 0.1)', 
-                      color: '#00d4ff', 
+                      background: 'rgba(2, 132, 199, 0.1)', 
+                      color: 'var(--accent-cyan)', 
                       padding: '2px 8px', 
                       borderRadius: '4px',
                       fontWeight: 700 
@@ -403,7 +403,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                   <h3 style={{ fontSize: '1.15rem', fontWeight: 800, marginTop: '6px' }}>
                     {patient.name}
                   </h3>
-                  <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                     {patient.age} years old • {patient.gender}
                   </p>
                 </div>
@@ -411,7 +411,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                 <div style={{ textAlign: 'right' }}>
                   <span style={{ 
                     fontSize: '0.7rem', 
-                    color: patient.cbctScanStatus === 'Required' ? '#fbbf24' : '#94a3b8',
+                    color: patient.cbctScanStatus === 'Required' ? 'var(--accent-amber)' : 'var(--text-muted)',
                     fontWeight: 700, 
                     display: 'flex', 
                     alignItems: 'center', 
@@ -421,7 +421,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                     <Scan size={14} />
                     {patient.cbctScanStatus}
                   </span>
-                  <span className="font-mono-telemetry" style={{ fontSize: '0.65rem', color: '#64748b', display: 'block', marginTop: '2px' }}>
+                  <span className="font-mono-telemetry" style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px' }}>
                     {patient.cbctScanResolution}
                   </span>
                 </div>
@@ -429,18 +429,18 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
 
               {/* Medical History */}
               <div style={{ marginBottom: '12px' }}>
-                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                   Medical History
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   {patient.medicalHistory.map((item, i) => (
                     <span key={i} style={{ 
                       fontSize: '0.72rem', 
-                      background: 'rgba(245, 158, 11, 0.12)', 
-                      color: '#fbbf24', 
+                      background: 'rgba(217, 119, 6, 0.12)', 
+                      color: 'var(--accent-amber)', 
                       padding: '2px 8px', 
                       borderRadius: '4px',
-                      border: '1px solid rgba(245, 158, 11, 0.25)'
+                      border: '1px solid rgba(217, 119, 6, 0.25)'
                     }}>
                       {item}
                     </span>
@@ -450,18 +450,18 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
 
               {/* Previous Procedures */}
               <div style={{ marginBottom: '16px' }}>
-                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                   Previous Procedures
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                   {patient.previousProcedures.map((proc, i) => (
                     <span key={i} style={{ 
                       fontSize: '0.72rem', 
-                      background: 'rgba(14, 165, 233, 0.1)', 
-                      color: '#38bdf8', 
+                      background: 'rgba(37, 99, 235, 0.1)', 
+                      color: 'var(--accent-blue)', 
                       padding: '2px 8px', 
                       borderRadius: '4px',
-                      border: '1px solid rgba(14, 165, 233, 0.2)'
+                      border: '1px solid rgba(37, 99, 235, 0.2)'
                     }}>
                       {proc}
                     </span>
@@ -477,7 +477,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                 alignItems: 'center', 
                 justifyContent: 'space-between' 
               }}>
-                <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                   CBCT Date: {patient.cbctScanDate}
                 </span>
 
@@ -513,7 +513,7 @@ export const PatientSetupStep: React.FC<PatientSetupStepProps> = ({
                   />
                 </label>
               </div>
-              {uploadError && uploadErrorPatientId === patient.id && <p role="alert" style={{ color: '#fca5a5' }}>{uploadError}</p>}
+              {uploadError && uploadErrorPatientId === patient.id && <p role="alert" style={{ color: 'var(--accent-rose)' }}>{uploadError}</p>}
             </div>
           );
         })}

@@ -43,7 +43,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         { label: 'Saved cases', value: cases.length },
       ].map(item => (
         <div key={item.label} className="medical-card" style={{ padding: '16px' }}>
-          <span style={{ display: 'block', color: '#94a3b8', fontSize: '0.7rem', textTransform: 'uppercase' }}>{item.label}</span>
+          <span style={{ display: 'block', color: 'var(--text-muted)', fontSize: '0.7rem', textTransform: 'uppercase' }}>{item.label}</span>
           <strong className="font-mono-telemetry" style={{ display: 'block', marginTop: '6px', fontSize: '1.7rem' }}>{item.value}</strong>
         </div>
       ))}
@@ -51,11 +51,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
     <section className="medical-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-        <Users size={18} color="#22d3ee" />
+        <Users size={18} color="var(--accent-cyan)" />
         <h2 style={{ margin: 0, fontSize: '1rem' }}>Saved surgical cases</h2>
       </div>
       {cases.length === 0 ? (
-        <p style={{ color: '#94a3b8', fontSize: '0.82rem' }}>No cases yet. Add a patient record, then configure a procedure.</p>
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>No cases yet. Add a patient record, then configure a procedure.</p>
       ) : (
         <div style={{ display: 'grid', gap: '10px' }}>
           {cases.map(caseConfig => {
@@ -65,7 +65,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <article key={caseConfig.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', padding: '12px', border: '1px solid var(--border-subtle)', borderRadius: '8px' }}>
                 <div>
                   <strong>{caseConfig.caseNumber} · {caseConfig.surgeryType}</strong>
-                  <p style={{ margin: '4px 0 0', color: '#94a3b8', fontSize: '0.74rem' }}>
+                  <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '0.74rem' }}>
                     {patient?.patientCode || 'Patient unavailable'} · {doctor?.name || 'Doctor unavailable'} · Tooth #{caseConfig.targetTeeth.join(', #')}
                   </p>
                 </div>

@@ -25,14 +25,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ cases, patients, docto
         return (
           <article key={caseConfig.id} className="medical-card" style={{ padding: '14px' }}>
             <strong>{caseConfig.caseNumber} · {caseConfig.surgeryType}</strong>
-            <p style={{ color: '#94a3b8', fontSize: '0.78rem' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
               Patient {patient?.patientCode || 'unknown'} · Doctor {doctor?.name || 'unknown'} · Tooth #{caseConfig.targetTeeth.join(', #')}
             </p>
             <span className="badge-status badge-amber">Planning record only</span>
           </article>
         );
       })}
-      {cases.length === 0 && <p style={{ color: '#94a3b8' }}>No saved case records.</p>}
+      {cases.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No saved case records.</p>}
     </div>
   </div>
 );

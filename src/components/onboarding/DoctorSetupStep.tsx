@@ -17,11 +17,11 @@ interface DoctorSetupStepProps {
 }
 
 const specializations: { value: Specialization; description: string; iconColor: string }[] = [
-  { value: 'Implantologist', description: 'Immediate & delayed dental implantology, sinus elevations, guided bone regeneration', iconColor: '#00d4ff' },
-  { value: 'Oral Surgeon', description: 'Maxillofacial trauma, orthognathic osteotomies, complex impactions & pathology', iconColor: '#38bdf8' },
-  { value: 'Periodontist', description: 'Soft tissue mucogingival grafting, osseous recontouring & peri-implantitis management', iconColor: '#10b981' },
-  { value: 'Endodontist', description: 'Surgical apicoectomies, retrograde root fillings, microscopic navigation', iconColor: '#f59e0b' },
-  { value: 'General Dentist', description: 'Comprehensive prosthetics, single-unit implants, surgical tooth extractions', iconColor: '#a78bfa' },
+  { value: 'Implantologist', description: 'Immediate & delayed dental implantology, sinus elevations, guided bone regeneration', iconColor: 'var(--accent-cyan)' },
+  { value: 'Oral Surgeon', description: 'Maxillofacial trauma, orthognathic osteotomies, complex impactions & pathology', iconColor: 'var(--accent-blue)' },
+  { value: 'Periodontist', description: 'Soft tissue mucogingival grafting, osseous recontouring & peri-implantitis management', iconColor: 'var(--accent-emerald)' },
+  { value: 'Endodontist', description: 'Surgical apicoectomies, retrograde root fillings, microscopic navigation', iconColor: 'var(--accent-amber)' },
+  { value: 'General Dentist', description: 'Comprehensive prosthetics, single-unit implants, surgical tooth extractions', iconColor: 'var(--accent-violet)' },
 ];
 
 export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
@@ -84,7 +84,7 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
           <span className="badge-status badge-cyan">Hierarchy Level 2</span>
-          <span style={{ fontSize: '0.8rem', color: '#64748b' }}>• Surgical Team & Credentialing</span>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>• Surgical Team & Credentialing</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
@@ -107,9 +107,9 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
 
       {/* Add New Doctor Inline Form */}
       {showAddForm && (
-        <div className="medical-card" style={{ padding: '24px', marginBottom: '24px', border: '2px solid #00d4ff', background: 'rgba(11, 23, 44, 0.95)' }}>
+        <div className="medical-card" style={{ padding: '24px', marginBottom: '24px', border: '2px solid var(--accent-cyan)', background: 'rgba(255, 255, 255, 0.95)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-            <Sparkles size={18} color="#00d4ff" />
+            <Sparkles size={18} color="var(--accent-cyan)" />
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Add Doctor Profile</h3>
           </div>
 
@@ -167,12 +167,12 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
                     style={{ padding: '12px' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.85rem', color: specialization === spec.value ? '#00d4ff' : 'var(--text-primary)' }}>
+                      <span style={{ fontWeight: 700, fontSize: '0.85rem', color: specialization === spec.value ? 'var(--accent-cyan)' : 'var(--text-primary)' }}>
                         {spec.value}
                       </span>
-                      {specialization === spec.value && <Check size={16} color="#00d4ff" />}
+                      {specialization === spec.value && <Check size={16} color="var(--accent-cyan)" />}
                     </div>
-                    <p style={{ fontSize: '0.7rem', color: '#94a3b8', lineHeight: 1.3 }}>
+                    <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', lineHeight: 1.3 }}>
                       {spec.description}
                     </p>
                   </div>
@@ -235,7 +235,7 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
               </div>
             </div>
 
-            {formError && <p role="alert" style={{ color: '#fca5a5' }}>{formError}</p>}
+            {formError && <p role="alert" style={{ color: 'var(--accent-rose)' }}>{formError}</p>}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
               <button
                 type="button"
@@ -276,8 +276,8 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
                     height: '54px',
                     borderRadius: '12px',
                     objectFit: 'cover',
-                    border: isSelected ? '2px solid #00d4ff' : '1px solid var(--border-subtle)',
-                    boxShadow: isSelected ? '0 0 14px rgba(0, 212, 255, 0.4)' : 'none'
+                    border: isSelected ? '2px solid var(--accent-cyan)' : '1px solid var(--border-subtle)',
+                    boxShadow: isSelected ? '0 0 0 3px rgba(2, 132, 199, 0.2)' : 'none'
                   }}
                 />
 
@@ -287,7 +287,7 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
                       {doctor.name}
                     </h4>
                   </div>
-                  <p style={{ fontSize: '0.75rem', color: '#94a3b8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {doctor.email}
                   </p>
                   <div style={{ marginTop: '6px' }}>
@@ -308,14 +308,14 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
                 fontSize: '0.75rem'
               }}>
                 <div>
-                  <span style={{ color: '#64748b', display: 'block', fontSize: '0.65rem' }}>EXPERIENCE</span>
+                  <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.65rem' }}>EXPERIENCE</span>
                   <span className="font-mono-telemetry" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
                     {doctor.yearsExperience} Years Active
                   </span>
                 </div>
                 <div>
-                  <span style={{ color: '#64748b', display: 'block', fontSize: '0.65rem' }}>CASE COUNT</span>
-                  <span className="font-mono-telemetry" style={{ fontWeight: 600, color: '#10b981' }}>
+                  <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.65rem' }}>CASE COUNT</span>
+                  <span className="font-mono-telemetry" style={{ fontWeight: 600, color: 'var(--accent-emerald)' }}>
                     {doctor.surgicalCasesCompleted}
                   </span>
                 </div>
@@ -327,10 +327,10 @@ export const DoctorSetupStep: React.FC<DoctorSetupStepProps> = ({
                 alignItems: 'center', 
                 justifyContent: 'space-between',
                 fontSize: '0.7rem',
-                color: '#94a3b8'
+                color: 'var(--text-muted)'
               }}>
-                <span className="font-mono-telemetry" style={{ color: '#64748b' }}>{doctor.licenseNumber}</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#38bdf8' }}>
+                <span className="font-mono-telemetry" style={{ color: 'var(--text-muted)' }}>{doctor.licenseNumber}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--accent-blue)' }}>
                   <Award size={12} /> {doctor.trackerCertified ? 'Tracker status listed' : 'Not verified'}
                 </span>
               </div>

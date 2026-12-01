@@ -40,7 +40,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
           <span className="badge-status badge-cyan">Clinic profile</span>
-          <span style={{ fontSize: '0.8rem', color: '#64748b' }}>• Saved to the local application database</span>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>• Saved to the local application database</span>
         </div>
         <h2 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Clinic profile</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
@@ -52,7 +52,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
         {/* Section 1: Clinic Identification */}
         <div className="medical-card" style={{ padding: '24px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
-            <Building2 size={20} color="#00d4ff" />
+            <Building2 size={20} color="var(--accent-cyan)" />
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Clinic Name & Registration Details</h3>
           </div>
 
@@ -97,7 +97,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
         {/* Section 2: Location & OR Infrastructure */}
         <div className="medical-card" style={{ padding: '24px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
-            <MapPin size={20} color="#38bdf8" />
+            <MapPin size={20} color="var(--accent-blue)" />
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Location & Surgical Facilities</h3>
           </div>
 
@@ -193,7 +193,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
         {/* Section 3: Contact Information */}
         <div className="medical-card" style={{ padding: '24px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
-            <Phone size={20} color="#10b981" />
+            <Phone size={20} color="var(--accent-emerald)" />
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Contact Information</h3>
           </div>
 
@@ -264,7 +264,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
         {/* Section 4: Clinic Administrator Account */}
         <div className="medical-card" style={{ padding: '24px', marginBottom: '28px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
-            <ShieldCheck size={20} color="#a78bfa" />
+            <ShieldCheck size={20} color="var(--accent-violet)" />
             <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>Profile contact</h3>
           </div>
 
@@ -330,12 +330,12 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
               border: '1px solid rgba(148, 163, 184, 0.3)',
               borderRadius: '8px'
             }}>
-              <Shield size={18} color="#94a3b8" />
+              <Shield size={18} color="var(--text-muted)" />
               <div>
-                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#94a3b8', display: 'block' }}>
+                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', display: 'block' }}>
                   Two-factor authentication is not configured
                 </span>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>This prototype supports password sign-in only; roles and hardware-key access are not enforced.</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>This prototype supports password sign-in only; roles and hardware-key access are not enforced.</span>
               </div>
             </div>
           </div>
@@ -343,7 +343,7 @@ export const ClinicSetupStep: React.FC<ClinicSetupStepProps> = ({
 
         {/* Action Button */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '14px', alignItems: 'center' }}>
-          {saveError && <p role="alert" style={{ color: '#f87171', margin: 0 }}>{saveError}</p>}
+          {saveError && <p role="alert" style={{ color: 'var(--accent-rose)', margin: 0 }}>{saveError}</p>}
           <button
             type="submit"
             className="btn-primary"

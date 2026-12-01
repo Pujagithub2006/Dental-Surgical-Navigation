@@ -2,8 +2,10 @@
 
 ## Runtime
 
-- **Frontend:** React, TypeScript, Vite.
-- **API:** Python `ThreadingHTTPServer` with optional DICOM, OpenCV, and PDF dependencies listed in `server/requirements-imaging.txt`, bound to `127.0.0.1:8000` by default.
+- **Frontend:** React, TypeScript, Vite. Light-mode-only UI.
+- **API:** Node.js (Express) + `better-sqlite3` in `server/node/`, bound to `127.0.0.1:8000` by default. Owns auth (scrypt password hashing, hashed session tokens), all records, plans, runs, observations, uploads, and clinic settings.
+- **Imaging sidecar:** Python `ThreadingHTTPServer` in `server/sidecar.py`, spawned by the Node API on `127.0.0.1:8001` with a per-boot `X-Sidecar-Token`. Owns DICOM volume/slice rendering, threshold-surface generation (marching cubes), OpenCV checkerboard calibration and color-marker observation, and research PDF export. It only reads paths inside the upload directory.
+- **Legacy reference:** `server/app.py` is the original Python monolith, retained for the Python imaging test suite (`python -m unittest discover -s tests`); it is not the running API.
 - **Database:** SQLite with foreign keys, `CHECK` constraints, unique indexes, and WAL mode.
 - **Files:** Uploads are stored outside the static web root in `server/data/uploads/`; SQLite stores ownership, case/patient association, media type, byte count, SHA-256, and processing status.
 
@@ -35,6 +37,8 @@ Authenticated React client
 ```
 
 Patient and case relations, unique identifiers, required fields, enumerated values, age ranges, and FDI tooth identifiers are checked in application validation and/or SQLite constraints. Plan approvals are scoped to phantom testing; a partial unique database index permits at most one open test session per case. Historical phantom observations retain the plan snapshot, entered coordinates, and computed comparison. Each authenticated doctor uses a database-backed account; sessions expire and only their token hashes are persisted. Access to case plans, runs, observations, and reports is checked against the case owner.
+
+The surgical video view includes a procedural phase guide generated client-side from the case's surgery type (`src/lib/surgicalPhases.ts`). Phases carry recommended durations, mandatory hold windows, and directional guidance; a normalized progress value derived from video playback time drives the active phase, hold state, and the schematic alignment frame map (`AlignmentFrameMap`). Waypoints come from the saved research plan and target teeth but are explicitly schematic — not registered anatomy or camera tracking.
 
 ## Explicit capability boundary
 

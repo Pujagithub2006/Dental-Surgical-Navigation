@@ -1,40 +1,11 @@
 /* Real-Time Dental Surgical Navigation System - Master Design System */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* High-Tech Surgical Navy Palette */
-  --bg-primary: #050b14;
-  --bg-secondary: #0c1626;
-  --bg-surface: #111f38;
-  --bg-surface-elevated: #162746;
-  --bg-surface-hover: #1b2f52;
-  --border-subtle: #1e3256;
-  --border-strong: #2a436f;
-  --border-active: #00d4ff;
-
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --text-inverse: #050b14;
-
-  /* Surgical Telemetry & Risk Accents */
-  --accent-cyan: #00d4ff;
-  --accent-cyan-glow: rgba(0, 212, 255, 0.25);
-  --accent-blue: #38bdf8;
-  --accent-emerald: #10b981;
-  --accent-emerald-glow: rgba(16, 185, 129, 0.2);
-  --accent-amber: #f59e0b;
-  --accent-amber-glow: rgba(245, 158, 11, 0.2);
-  --accent-rose: #ef4444;
-  --accent-rose-glow: rgba(239, 68, 68, 0.25);
-  --accent-violet: #8b5cf6;
-}
-
-[data-theme='light'] {
-  color-scheme: light;
+  /* Clean Clinical Light Palette */
   --bg-primary: #f4f6f9;
   --bg-secondary: #ffffff;
   --bg-surface: #f8fafc;
@@ -49,6 +20,7 @@
   --text-muted: #64748b;
   --text-inverse: #ffffff;
 
+  /* Surgical Telemetry & Risk Accents */
   --accent-cyan: #0284c7;
   --accent-cyan-glow: rgba(2, 132, 199, 0.15);
   --accent-blue: #2563eb;
@@ -137,13 +109,13 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .medical-card:hover {
-  border-color: rgba(0, 212, 255, 0.35);
+  border-color: rgba(2, 132, 199, 0.4);
 }
 
 .medical-card-interactive {
@@ -164,14 +136,14 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .medical-card-selected {
-  background: rgba(0, 212, 255, 0.08) !important;
+  background: rgba(2, 132, 199, 0.08) !important;
   border: 2px solid var(--accent-cyan) !important;
-  box-shadow: 0 0 24px -2px var(--accent-cyan-glow) !important;
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.1) !important;
 }
 
 /* Glassmorphism Navigation Controls */
 .hud-glass {
-  background: rgba(12, 22, 38, 0.88);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-subtle);
@@ -180,8 +152,8 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Buttons */
 .btn-primary {
-  background: linear-gradient(135deg, #0284c7 0%, #00d4ff 100%);
-  color: #050b14;
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+  color: var(--text-inverse);
   font-weight: 600;
   font-size: 0.875rem;
   padding: 10px 20px;
@@ -192,13 +164,13 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   gap: 8px;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 10px rgba(0, 212, 255, 0.3);
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.25);
 }
 
 .btn-primary:hover {
   opacity: 0.95;
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 212, 255, 0.45);
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
 }
 
 .btn-secondary {
@@ -233,7 +205,7 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.3);
+  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.25);
 }
 
 .btn-danger:hover {
@@ -254,33 +226,33 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .badge-emerald {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(5, 150, 105, 0.1);
+  color: #047857;
+  border: 1px solid rgba(5, 150, 105, 0.3);
 }
 
 .badge-cyan {
-  background: rgba(0, 212, 255, 0.12);
-  color: #38bdf8;
-  border: 1px solid rgba(0, 212, 255, 0.3);
+  background: rgba(2, 132, 199, 0.1);
+  color: #0284c7;
+  border: 1px solid rgba(2, 132, 199, 0.3);
 }
 
 .badge-amber {
-  background: rgba(245, 158, 11, 0.12);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: rgba(217, 119, 6, 0.1);
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.3);
 }
 
 .badge-rose {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  border: 1px solid rgba(220, 38, 38, 0.3);
 }
 
 .badge-violet {
-  background: rgba(139, 92, 246, 0.12);
-  color: #a78bfa;
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: rgba(124, 58, 237, 0.1);
+  color: #7c3aed;
+  border: 1px solid rgba(124, 58, 237, 0.3);
 }
 
 /* Form Controls */
@@ -332,8 +304,8 @@ h1, h2, h3, h4, h5, h6 {
 .surgical-grid {
   background-size: 28px 28px;
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
 }
 
 /* Radar Scan Line */
@@ -347,13 +319,22 @@ h1, h2, h3, h4, h5, h6 {
   transform-origin: center center;
 }
 
+.api-error {
+  margin: 0;
+  padding: 12px 24px;
+  background: rgba(220, 38, 38, 0.08);
+  border-bottom: 1px solid rgba(220, 38, 38, 0.25);
+  color: var(--accent-rose);
+  font-size: 0.85rem;
+}
+
 .auth-gate {
   display: grid;
   min-height: 100vh;
   place-items: center;
   padding: 24px;
-  background: #050b14;
-  color: #e2e8f0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 .auth-gate__card {
@@ -361,9 +342,10 @@ h1, h2, h3, h4, h5, h6 {
   width: min(100%, 440px);
   gap: 14px;
   padding: 28px;
-  border: 1px solid #26364d;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  background: #0b1626;
+  background: var(--bg-secondary);
+  box-shadow: 0 8px 30px -8px rgba(15, 23, 42, 0.15);
 }
 
 .auth-gate__card h1,
@@ -372,7 +354,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .auth-gate__eyebrow {
-  color: #22d3ee;
+  color: var(--accent-cyan);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -380,7 +362,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .auth-gate__intro,
 .auth-gate__footnote {
-  color: #94a3b8;
+  color: var(--text-secondary);
   font-size: 0.78rem;
   line-height: 1.5;
 }
@@ -388,12 +370,12 @@ h1, h2, h3, h4, h5, h6 {
 .auth-gate__card label {
   display: grid;
   gap: 6px;
-  color: #cbd5e1;
+  color: var(--text-secondary);
   font-size: 0.78rem;
 }
 
 .auth-gate__card label span {
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .auth-gate__card input,
@@ -402,10 +384,10 @@ h1, h2, h3, h4, h5, h6 {
   width: 100%;
   min-height: 40px;
   padding: 8px 10px;
-  border: 1px solid #334155;
+  border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  background: #050b14;
-  color: #f8fafc;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font: inherit;
 }
 
@@ -413,11 +395,15 @@ h1, h2, h3, h4, h5, h6 {
   min-height: 42px;
   border: 0;
   border-radius: 6px;
-  background: #22d3ee;
-  color: #050b14;
+  background: var(--accent-cyan);
+  color: var(--text-inverse);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+}
+
+.auth-gate__card button:hover {
+  opacity: 0.95;
 }
 
 .auth-gate__card button:disabled {
@@ -426,120 +412,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .auth-gate__error {
-  color: #fca5a5;
+  color: var(--accent-rose);
   font-size: 0.8rem;
-}
-
-[data-theme='light'] [style*="#94a3b8"],
-[data-theme='light'] [style*="#cbd5e1"] {
-  color: var(--text-secondary) !important;
-}
-
-[data-theme='light'] [style*="#f8fafc"] {
-  color: var(--text-primary) !important;
-}
-
-[data-theme='light'] [style*="#00d4ff"] {
-  color: var(--accent-cyan) !important;
-}
-
-[data-theme='light'] .sidebar [style*="rgba(5, 11, 20"],
-[data-theme='light'] .sidebar [style*="rgba(17, 31, 56"] {
-  background: var(--bg-surface) !important;
-}
-
-[data-theme='light'] .video-navigation {
-  background: var(--bg-primary);
-  color: var(--text-primary);
-}
-
-[data-theme='light'] .video-navigation__header,
-[data-theme='light'] .video-navigation__panel {
-  border-color: var(--border-subtle);
-  background: var(--bg-secondary);
-}
-
-[data-theme='light'] .video-navigation__header h1,
-[data-theme='light'] .video-navigation__panel-heading h2,
-[data-theme='light'] .video-navigation__surface h3,
-[data-theme='light'] .research-plan__observation h3,
-[data-theme='light'] .video-navigation__empty strong {
-  color: var(--text-primary);
-}
-
-[data-theme='light'] .video-navigation__header p,
-[data-theme='light'] .video-navigation__panel-heading span,
-[data-theme='light'] .video-navigation__empty,
-[data-theme='light'] .video-navigation__empty span,
-[data-theme='light'] .video-navigation__time,
-[data-theme='light'] .cbct-viewer__metadata,
-[data-theme='light'] .cbct-viewer__plane,
-[data-theme='light'] .cbct-viewer__plane-heading,
-[data-theme='light'] .cbct-viewer__surface-controls label,
-[data-theme='light'] .cbct-viewer__empty,
-[data-theme='light'] .research-plan__coordinates legend,
-[data-theme='light'] .research-plan__coordinates label,
-[data-theme='light'] .research-plan__settings label,
-[data-theme='light'] .research-plan__run,
-[data-theme='light'] .research-plan__metrics,
-[data-theme='light'] .research-plan__metrics small,
-[data-theme='light'] .research-plan__observation p,
-[data-theme='light'] .camera-research__section > p,
-[data-theme='light'] .camera-research__inputs label,
-[data-theme='light'] .camera-research__result,
-[data-theme='light'] .cbct-viewer__slider,
-[data-theme='light'] .video-navigation__disclaimer,
-[data-theme='light'] .video-navigation__estimate,
-[data-theme='light'] .video-navigation__upload-status,
-[data-theme='light'] .video-navigation__report,
-[data-theme='light'] .video-navigation__report pre,
-[data-theme='light'] .video-navigation__unavailable,
-[data-theme='light'] .video-navigation__unavailable strong {
-  color: var(--text-secondary);
-}
-
-[data-theme='light'] .video-navigation__button,
-[data-theme='light'] .video-navigation__icon-button,
-[data-theme='light'] .video-navigation__text-button {
-  border-color: var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-}
-
-[data-theme='light'] .video-navigation__button:hover,
-[data-theme='light'] .video-navigation__icon-button:hover,
-[data-theme='light'] .video-navigation__text-button:hover {
-  border-color: var(--border-active);
-  background: var(--bg-surface-hover);
-}
-
-[data-theme='light'] .camera-preview__select select,
-[data-theme='light'] .research-plan__coordinates input,
-[data-theme='light'] .research-plan__settings input,
-[data-theme='light'] .camera-research__inputs input {
-  border-color: var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-}
-
-[data-theme='light'] .research-plan__coordinates,
-[data-theme='light'] .cbct-viewer__mesh,
-[data-theme='light'] .camera-preview__view,
-[data-theme='light'] .video-navigation__map,
-[data-theme='light'] .cbct-viewer__image {
-  border-color: var(--border-subtle);
-}
-
-[data-theme='light'] .research-plan__saved,
-[data-theme='light'] .research-plan__observation,
-[data-theme='light'] .camera-research__section,
-[data-theme='light'] .video-navigation__surface {
-  border-color: var(--border-subtle);
-}
-
-[data-theme='light'] .video-navigation__angle,
-[data-theme='light'] .research-plan__run strong,
-[data-theme='light'] .research-plan__metrics strong,
-[data-theme='light'] .video-navigation__report summary {
-  color: var(--accent-cyan);
 }

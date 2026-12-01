@@ -248,10 +248,10 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span className="badge-status badge-cyan">Hierarchy Level 4</span>
-              <span style={{ fontSize: '0.8rem', color: '#64748b' }}>• Case Planning Wizard</span>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>• Case Planning Wizard</span>
           </div>
 
-          <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
             Patient: <strong style={{ color: 'var(--text-primary)' }}>{patient.name}</strong> • Surgeon: <strong style={{ color: 'var(--text-primary)' }}>{doctor.name}</strong>
           </span>
         </div>
@@ -294,16 +294,16 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                 height: '28px',
                 borderRadius: '50%',
                 background: isCurrent 
-                  ? '#00d4ff' 
+                  ? 'var(--accent-cyan)' 
                   : isDone 
-                  ? 'rgba(16, 185, 129, 0.25)' 
+                  ? 'rgba(5, 150, 105, 0.25)' 
                   : 'var(--bg-surface)',
                 color: isCurrent 
-                  ? '#050b14' 
+                  ? 'var(--text-inverse)' 
                   : isDone 
-                  ? '#10b981' 
+                  ? 'var(--accent-emerald)' 
                   : 'var(--text-secondary)',
-                border: isDone ? '1px solid #10b981' : isCurrent ? '1px solid #00d4ff' : '1px solid var(--border-subtle)',
+                border: isDone ? '1px solid var(--accent-emerald)' : isCurrent ? '1px solid var(--accent-cyan)' : '1px solid var(--border-subtle)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -318,7 +318,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                 <span style={{ 
                   display: 'block', 
                   fontSize: '0.625rem', 
-                  color: isCurrent ? '#00d4ff' : '#64748b', 
+                  color: isCurrent ? 'var(--accent-cyan)' : 'var(--text-muted)', 
                   fontWeight: 700, 
                   textTransform: 'uppercase' 
                 }}>
@@ -367,13 +367,13 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <span style={{ fontSize: '1.5rem' }}>{item.icon}</span>
-                        <h4 style={{ fontSize: '1rem', fontWeight: 700, color: isSelected ? '#00d4ff' : 'var(--text-primary)' }}>
+                        <h4 style={{ fontSize: '1rem', fontWeight: 700, color: isSelected ? 'var(--accent-cyan)' : 'var(--text-primary)' }}>
                           {item.type}
                         </h4>
                       </div>
-                      {isSelected && <CheckCircle2 size={18} color="#00d4ff" />}
+                      {isSelected && <CheckCircle2 size={18} color="var(--accent-cyan)" />}
                     </div>
-                    <p style={{ fontSize: '0.78rem', color: '#94a3b8', lineHeight: 1.4 }}>
+                    <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
                       {item.desc}
                     </p>
                   </div>
@@ -407,17 +407,17 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                       <span className="font-mono-telemetry" style={{ 
                         fontSize: '0.7rem', 
-                        color: isSelected ? '#00d4ff' : '#64748b', 
+                        color: isSelected ? 'var(--accent-cyan)' : 'var(--text-muted)', 
                         fontWeight: 700 
                       }}>
                         STAGE 0{stageItem.order}
                       </span>
-                      {isSelected && <CheckCircle2 size={18} color="#00d4ff" />}
+                      {isSelected && <CheckCircle2 size={18} color="var(--accent-cyan)" />}
                     </div>
-                    <h4 style={{ fontSize: '0.98rem', fontWeight: 700, marginBottom: '4px', color: isSelected ? '#00d4ff' : 'var(--text-primary)' }}>
+                    <h4 style={{ fontSize: '0.98rem', fontWeight: 700, marginBottom: '4px', color: isSelected ? 'var(--accent-cyan)' : 'var(--text-primary)' }}>
                       {stageItem.stage}
                     </h4>
-                    <p style={{ fontSize: '0.75rem', color: '#94a3b8', lineHeight: 1.35 }}>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.35 }}>
                       {stageItem.desc}
                     </p>
                   </div>
@@ -459,12 +459,12 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                     style={{ padding: '14px' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.85rem', color: isSelected ? '#00d4ff' : 'var(--text-primary)' }}>
+                      <span style={{ fontWeight: 700, fontSize: '0.85rem', color: isSelected ? 'var(--accent-cyan)' : 'var(--text-primary)' }}>
                         {reg.region}
                       </span>
-                      {isSelected && <Check size={16} color="#00d4ff" />}
+                      {isSelected && <Check size={16} color="var(--accent-cyan)" />}
                     </div>
-                    <p style={{ fontSize: '0.7rem', color: '#94a3b8' }}>
+                    <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                       {reg.desc}
                     </p>
                   </div>
@@ -482,15 +482,15 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
                 <div>
                   <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Interactive FDI Dental Tooth Chart</h4>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Select a tooth number to add it to this case record</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Select a tooth number to add it to this case record</span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Selected Tooth:</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Selected Tooth:</span>
                   <span className="font-mono-telemetry" style={{ 
                     fontSize: '0.9rem', 
-                    background: 'rgba(0, 212, 255, 0.15)', 
-                    color: '#00d4ff', 
+                    background: 'rgba(2, 132, 199, 0.15)', 
+                    color: 'var(--accent-cyan)', 
                     padding: '2px 10px', 
                     borderRadius: '6px', 
                     fontWeight: 700 
@@ -502,7 +502,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
 
               {/* Upper Arch (Maxilla) */}
               <div style={{ marginBottom: '12px' }}>
-                <span style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', display: 'block', textAlign: 'center', marginBottom: '6px' }}>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', display: 'block', textAlign: 'center', marginBottom: '6px' }}>
                   MAXILLARY ARCH (UPPER)
                 </span>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '4px', flexWrap: 'wrap' }}>
@@ -519,9 +519,9 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                         width: '36px',
                         height: '42px',
                         borderRadius: '6px',
-                        background: selectedTooth === toothNum ? '#00d4ff' : 'var(--bg-secondary)',
-                        color: selectedTooth === toothNum ? '#050b14' : 'var(--text-secondary)',
-                        border: selectedTooth === toothNum ? '2px solid #00d4ff' : '1px solid var(--border-subtle)',
+                        background: selectedTooth === toothNum ? 'var(--accent-cyan)' : 'var(--bg-secondary)',
+                        color: selectedTooth === toothNum ? 'var(--text-inverse)' : 'var(--text-secondary)',
+                        border: selectedTooth === toothNum ? '2px solid var(--accent-cyan)' : '1px solid var(--border-subtle)',
                         fontWeight: 700,
                         fontSize: '0.75rem',
                         cursor: 'pointer',
@@ -536,7 +536,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
 
               {/* Lower Arch (Mandible) */}
               <div>
-                <span style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 700, textTransform: 'uppercase', display: 'block', textAlign: 'center', marginBottom: '6px' }}>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', display: 'block', textAlign: 'center', marginBottom: '6px' }}>
                   MANDIBULAR ARCH (LOWER)
                 </span>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '4px', flexWrap: 'wrap' }}>
@@ -553,9 +553,9 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                         width: '36px',
                         height: '42px',
                         borderRadius: '6px',
-                        background: selectedTooth === toothNum ? '#00d4ff' : 'var(--bg-secondary)',
-                        color: selectedTooth === toothNum ? '#050b14' : 'var(--text-secondary)',
-                        border: selectedTooth === toothNum ? '2px solid #00d4ff' : '1px solid var(--border-subtle)',
+                        background: selectedTooth === toothNum ? 'var(--accent-cyan)' : 'var(--bg-secondary)',
+                        color: selectedTooth === toothNum ? 'var(--text-inverse)' : 'var(--text-secondary)',
+                        border: selectedTooth === toothNum ? '2px solid var(--accent-cyan)' : '1px solid var(--border-subtle)',
                         fontWeight: 700,
                         fontSize: '0.75rem',
                         cursor: 'pointer',
@@ -601,7 +601,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
 
               <div className="medical-card" style={{ padding: '14px', marginBottom: '18px' }}>
                 <strong style={{ display: 'block', marginBottom: '5px', fontSize: '0.82rem' }}>Target-tooth dimensions from CBCT report (optional)</strong>
-                <p style={{ color: '#94a3b8', fontSize: '0.72rem', margin: '0 0 12px' }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.72rem', margin: '0 0 12px' }}>
                   Enter clinician-measured values for tooth #{selectedTooth ?? '—'}. These are saved as user-provided report inputs; the app does not extract, verify, or build a 3D tooth model from them.
                 </p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
@@ -708,27 +708,27 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                       }}
                       style={{
                         padding: '10px 12px',
-                        background: checked ? 'rgba(0, 212, 255, 0.1)' : 'var(--bg-surface)',
-                        border: checked ? '1px solid #00d4ff' : '1px solid var(--border-subtle)',
+                        background: checked ? 'rgba(2, 132, 199, 0.1)' : 'var(--bg-surface)',
+                        border: checked ? '1px solid var(--accent-cyan)' : '1px solid var(--border-subtle)',
                         borderRadius: '8px',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
                         cursor: 'pointer',
                         fontSize: '0.8rem',
-                        color: checked ? '#00d4ff' : 'var(--text-secondary)'
+                        color: checked ? 'var(--accent-cyan)' : 'var(--text-secondary)'
                       }}
                     >
                       <div style={{
                         width: '16px',
                         height: '16px',
                         borderRadius: '4px',
-                        border: checked ? '1px solid #00d4ff' : '1px solid #64748b',
-                        background: checked ? '#00d4ff' : 'transparent',
+                        border: checked ? '1px solid var(--accent-cyan)' : '1px solid var(--text-muted)',
+                        background: checked ? 'var(--accent-cyan)' : 'transparent',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#050b14',
+                        color: 'var(--text-inverse)',
                         fontSize: '0.7rem',
                         fontWeight: 800
                       }}>
@@ -772,12 +772,12 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                     style={{ padding: '14px' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                      <span style={{ fontWeight: 700, fontSize: '0.875rem', color: isSelected ? '#00d4ff' : 'var(--text-primary)' }}>
+                      <span style={{ fontWeight: 700, fontSize: '0.875rem', color: isSelected ? 'var(--accent-cyan)' : 'var(--text-primary)' }}>
                         {inst.type}
                       </span>
-                      {isSelected && <Check size={16} color="#00d4ff" />}
+                      {isSelected && <Check size={16} color="var(--accent-cyan)" />}
                     </div>
-                    <p style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                    <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                       {inst.defaultModel}
                     </p>
                   </div>
@@ -794,12 +794,12 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
             }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Wrench size={18} color="#00d4ff" />
+                  <Wrench size={18} color="var(--accent-cyan)" />
                   <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Instrument plan specifications</h4>
                 </div>
                 <span style={{ 
                   fontSize: '0.72rem', 
-                  color: '#94a3b8',
+                  color: 'var(--text-muted)',
                   fontWeight: 700, 
                   display: 'flex', 
                   alignItems: 'center', 
@@ -882,7 +882,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                     key={risk.structure}
                     style={{
                       background: risk.enabled ? 'var(--bg-surface-elevated)' : 'var(--bg-surface)',
-                      border: risk.enabled ? '1px solid #f59e0b' : '1px solid var(--border-subtle)',
+                      border: risk.enabled ? '1px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
                       borderRadius: '10px',
                       padding: '16px',
                       transition: 'all 0.2s'
@@ -894,9 +894,9 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                           type="checkbox"
                           checked={risk.enabled}
                           onChange={() => toggleRiskStructure(risk.structure)}
-                          style={{ width: '17px', height: '17px', cursor: 'pointer', accentColor: '#00d4ff' }}
+                          style={{ width: '17px', height: '17px', cursor: 'pointer', accentColor: 'var(--accent-cyan)' }}
                         />
-                        <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: risk.enabled ? '#fbbf24' : 'var(--text-secondary)' }}>
+                        <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: risk.enabled ? 'var(--accent-amber)' : 'var(--text-secondary)' }}>
                           {risk.structure}
                         </h4>
                       </div>
@@ -908,7 +908,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                       )}
                     </div>
 
-                    <p style={{ fontSize: '0.72rem', color: '#94a3b8', marginBottom: '12px', lineHeight: 1.3 }}>
+                    <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '12px', lineHeight: 1.3 }}>
                       {risk.description}
                     </p>
 
@@ -956,7 +956,7 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
             </button>
           ) : (
             <>
-              {saveError && <p role="alert" style={{ color: '#fca5a5', marginRight: '12px' }}>{saveError}</p>}
+              {saveError && <p role="alert" style={{ color: 'var(--accent-rose)', marginRight: '12px' }}>{saveError}</p>}
               <button
                 type="button"
                 className="btn-primary"
@@ -965,9 +965,9 @@ export const CaseWizard: React.FC<CaseWizardProps> = ({
                 style={{
                   padding: '12px 28px',
                   fontSize: '0.95rem',
-                  background: 'linear-gradient(135deg, #10b981 0%, #00d4ff 100%)',
-                  color: '#050b14',
-                  boxShadow: '0 0 20px rgba(0, 212, 255, 0.4)'
+                  background: 'linear-gradient(135deg, var(--accent-emerald) 0%, var(--accent-cyan) 100%)',
+                  color: 'var(--text-inverse)',
+                  boxShadow: '0 4px 14px rgba(2, 132, 199, 0.3)'
                 }}
               >
                 <Sparkles size={18} />

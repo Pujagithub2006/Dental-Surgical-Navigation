@@ -1,10 +1,13 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Info, Pause, Play, RotateCcw, Upload, X } from 'lucide-react';
 import { NavigationCapabilities, PatientProfile, SurgicalCaseConfig } from '../../types';
 import { api, type ResearchPlan } from '../../api';
 import { CbctSliceViewer } from './CbctSliceViewer';
 import { ExperimentalPlanningPanel } from './ExperimentalPlanningPanel';
 import { LiveCameraPreview } from './LiveCameraPreview';
+import { SurgicalPhaseTimeline } from './SurgicalPhaseTimeline';
+import { AlignmentFrameMap } from './AlignmentFrameMap';
+import { buildPhaseSpans, phaseAtFraction, phasesForCase } from '../../lib/surgicalPhases';
 import './SurgicalVideoNavigation.css';
 
 interface SurgicalVideoNavigationProps {
@@ -246,6 +249,10 @@ export const SurgicalVideoNavigation: React.FC<SurgicalVideoNavigationProps> = (
   const imagePlaneAngle = getImagePlaneAngle(points);
   const hasVideo = Boolean(videoUrl);
 
+  const phaseSpans = useMemo(() => buildPhaseSpans(phasesForCase(caseConfig)), [caseConfig]);
+  const procedureProgress = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
+  const { inHold } = phaseAtFraction(phaseSpans, procedureProgress);
+
   return (
     <section className="video-navigation">
       <header className="video-navigation__header">
@@ -342,6 +349,29 @@ export const SurgicalVideoNavigation: React.FC<SurgicalVideoNavigationProps> = (
         </section>
 
         <aside className="video-navigation__side">
+          <SurgicalPhaseTimeline caseConfig={caseConfig} progress={procedureProgress} />
+          <section className="video-navigation__panel" aria-label="Synchronized alignment frame map">
+            <div className="video-navigation__panel-heading">
+              <div>
+                <h2>Alignment frame map</h2>
+                <span>
+                  {hasVideo
+                    ? `Synced · ${formatTime(currentTime)} · ${Math.round(procedureProgress * 100)}%`
+                    : 'Waiting for video'}
+                </span>
+              </div>
+            </div>
+            <AlignmentFrameMap
+              caseConfig={caseConfig}
+              plan={researchPlan}
+              progress={procedureProgress}
+              inHold={inHold}
+            />
+            <p className="video-navigation__disclaimer">
+              <Info size={15} aria-hidden="true" />
+              Schematic procedural guide generated from the case plan and surgery type. Waypoints advance with video playback; they are not registered to CBCT anatomy or the camera.
+            </p>
+          </section>
           <LiveCameraPreview />
           <CbctSliceViewer patient={patient} plan={researchPlan} />
           {planLoaded

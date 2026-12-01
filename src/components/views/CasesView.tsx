@@ -30,7 +30,7 @@ export const CasesView: React.FC<CasesViewProps> = ({
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="badge-status badge-cyan">Saved case records</span>
-            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>• Planning inputs and case-linked video review</span>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>• Planning inputs and case-linked video review</span>
           </div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Surgical Cases</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
@@ -54,9 +54,9 @@ export const CasesView: React.FC<CasesViewProps> = ({
             key={status}
             onClick={() => setFilterStatus(status)}
             style={{
-              background: filterStatus === status ? '#00d4ff' : 'var(--bg-surface)',
-              color: filterStatus === status ? '#050b14' : 'var(--text-secondary)',
-              border: filterStatus === status ? '1px solid #00d4ff' : '1px solid var(--border-subtle)',
+              background: filterStatus === status ? 'var(--accent-cyan)' : 'var(--bg-surface)',
+              color: filterStatus === status ? 'var(--text-inverse)' : 'var(--text-secondary)',
+              border: filterStatus === status ? '1px solid var(--accent-cyan)' : '1px solid var(--border-subtle)',
               borderRadius: '6px',
               padding: '6px 14px',
               fontSize: '0.8rem',
@@ -90,8 +90,8 @@ export const CasesView: React.FC<CasesViewProps> = ({
                     <span className="font-mono-telemetry" style={{ 
                       fontSize: '0.85rem', 
                       fontWeight: 800, 
-                      color: '#00d4ff', 
-                      background: 'rgba(0, 212, 255, 0.1)', 
+                      color: 'var(--accent-cyan)', 
+                      background: 'rgba(2, 132, 199, 0.1)', 
                       padding: '2px 8px', 
                       borderRadius: '4px' 
                     }}>
@@ -100,7 +100,7 @@ export const CasesView: React.FC<CasesViewProps> = ({
                     <span className="badge-status badge-cyan">
                       {caseItem.status === 'Navigation Active' ? 'Saved status: Navigation Active (not live)' : caseItem.status}
                     </span>
-                    <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                       Created: {caseItem.createdAt}
                     </span>
                   </div>
@@ -108,7 +108,7 @@ export const CasesView: React.FC<CasesViewProps> = ({
                   <h3 style={{ fontSize: '1.25rem', fontWeight: 800 }}>
                     {caseItem.surgeryType} • Tooth #{caseItem.targetTeeth[0]} ({caseItem.anatomicalRegion})
                   </h3>
-                  <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '2px' }}>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2px' }}>
                     Patient: <strong style={{ color: 'var(--text-primary)' }}>{patient.name}</strong> ({patient.patientCode}) • Surgeon: <strong style={{ color: 'var(--text-primary)' }}>{doctor.name}</strong> ({doctor.specialization})
                   </p>
                 </div>
@@ -134,23 +134,23 @@ export const CasesView: React.FC<CasesViewProps> = ({
                 fontSize: '0.78rem'
               }}>
                 <div>
-                  <span style={{ color: '#64748b', fontSize: '0.68rem', display: 'block' }}>STAGE</span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem', display: 'block' }}>STAGE</span>
                   <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{caseItem.surgicalStage}</span>
                 </div>
 
                 <div>
-                  <span style={{ color: '#64748b', fontSize: '0.68rem', display: 'block' }}>INSTRUMENT</span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem', display: 'block' }}>INSTRUMENT</span>
                   <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{caseItem.instrument.type} (Ø {caseItem.instrument.diameterMm}mm)</span>
                 </div>
 
                 <div>
-                  <span style={{ color: '#64748b', fontSize: '0.68rem', display: 'block' }}>ENTERED INSTRUMENT LENGTH</span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem', display: 'block' }}>ENTERED INSTRUMENT LENGTH</span>
                   <span className="font-mono-telemetry" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{caseItem.instrument.lengthMm} mm · clinician input</span>
                 </div>
 
                 <div>
-                  <span style={{ color: '#64748b', fontSize: '0.68rem', display: 'block' }}>NAVIGATION PROTOCOL</span>
-                  <span className="font-mono-telemetry" style={{ fontWeight: 700, color: '#38bdf8', fontSize: '0.72rem' }}>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '0.68rem', display: 'block' }}>NAVIGATION PROTOCOL</span>
+                  <span className="font-mono-telemetry" style={{ fontWeight: 700, color: 'var(--accent-blue)', fontSize: '0.72rem' }}>
                     {caseItem.navigationMode}
                   </span>
                 </div>

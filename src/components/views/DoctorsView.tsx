@@ -38,7 +38,7 @@ export const DoctorsView: React.FC<DoctorsViewProps> = ({
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="badge-status badge-cyan">Surgical Faculty</span>
-            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>• Credentialed Operating Surgeons</span>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>• Credentialed Operating Surgeons</span>
           </div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Doctor Profile Management</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
@@ -63,9 +63,9 @@ export const DoctorsView: React.FC<DoctorsViewProps> = ({
               key={spec}
               onClick={() => setFilterSpec(spec)}
               style={{
-                background: filterSpec === spec ? '#00d4ff' : 'var(--bg-surface)',
-                color: filterSpec === spec ? '#050b14' : 'var(--text-secondary)',
-                border: filterSpec === spec ? '1px solid #00d4ff' : '1px solid var(--border-subtle)',
+                background: filterSpec === spec ? 'var(--accent-cyan)' : 'var(--bg-surface)',
+                color: filterSpec === spec ? 'var(--text-inverse)' : 'var(--text-secondary)',
+                border: filterSpec === spec ? '1px solid var(--accent-cyan)' : '1px solid var(--border-subtle)',
                 borderRadius: '6px',
                 padding: '6px 12px',
                 fontSize: '0.78rem',
@@ -80,7 +80,7 @@ export const DoctorsView: React.FC<DoctorsViewProps> = ({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '240px' }}>
-          <Search size={16} color="#64748b" />
+          <Search size={16} color="var(--text-muted)" />
           <input
             type="text"
             className="form-input"
@@ -105,14 +105,14 @@ export const DoctorsView: React.FC<DoctorsViewProps> = ({
                   height: '64px',
                   borderRadius: '14px',
                   objectFit: 'cover',
-                  border: '2px solid #00d4ff',
-                  boxShadow: '0 0 16px rgba(0, 212, 255, 0.3)'
+                  border: '2px solid var(--accent-cyan)',
+                  boxShadow: '0 0 16px rgba(2, 132, 199, 0.3)'
                 }}
               />
 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 800 }}>{doctor.name}</h3>
-                <p style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{doctor.email}</p>
+                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{doctor.email}</p>
                 <div style={{ marginTop: '6px' }}>
                   <span className="badge-status badge-cyan" style={{ fontSize: '0.68rem' }}>
                     {doctor.specialization}
@@ -131,18 +131,18 @@ export const DoctorsView: React.FC<DoctorsViewProps> = ({
               marginBottom: '14px'
             }}>
               <div>
-                <span style={{ fontSize: '0.65rem', color: '#64748b', display: 'block' }}>EXPERIENCE</span>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>EXPERIENCE</span>
                 <span className="font-mono-telemetry" style={{ fontWeight: 700, fontSize: '0.85rem' }}>{doctor.yearsExperience} Years</span>
               </div>
               <div>
-                <span style={{ fontSize: '0.65rem', color: '#64748b', display: 'block' }}>CASES GUIDED</span>
-                <span className="font-mono-telemetry" style={{ fontWeight: 700, fontSize: '0.85rem', color: '#10b981' }}>{doctor.surgicalCasesCompleted}</span>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block' }}>CASES GUIDED</span>
+                <span className="font-mono-telemetry" style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--accent-emerald)' }}>{doctor.surgicalCasesCompleted}</span>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: '#94a3b8' }}>
-              <span className="font-mono-telemetry" style={{ color: '#64748b' }}>{doctor.licenseNumber}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#38bdf8', fontWeight: 600 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              <span className="font-mono-telemetry" style={{ color: 'var(--text-muted)' }}>{doctor.licenseNumber}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--accent-blue)', fontWeight: 600 }}>
                 <Award size={13} /> Optical Tracker Certified
               </span>
             </div>

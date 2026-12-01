@@ -35,7 +35,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span className="badge-status badge-cyan">Clinical Records</span>
-            <span style={{ fontSize: '0.78rem', color: '#64748b' }}>• CBCT Volumetric Scans & Contraindications</span>
+            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>• CBCT Volumetric Scans & Contraindications</span>
           </div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Patient Profile Management</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
@@ -55,7 +55,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
       {/* Search Bar */}
       <div className="medical-card" style={{ padding: '14px 18px', marginBottom: '24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%', maxWidth: '350px' }}>
-          <Search size={16} color="#64748b" />
+          <Search size={16} color="var(--text-muted)" />
           <input
             type="text"
             className="form-input"
@@ -66,7 +66,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
           />
         </div>
 
-        <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+        <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
           Showing <strong>{filtered.length}</strong> active patient profiles
         </span>
       </div>
@@ -80,8 +80,8 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span className="font-mono-telemetry" style={{ 
                     fontSize: '0.75rem', 
-                    background: 'rgba(0, 212, 255, 0.1)', 
-                    color: '#00d4ff', 
+                    background: 'rgba(2, 132, 199, 0.1)', 
+                    color: 'var(--accent-cyan)', 
                     padding: '2px 8px', 
                     borderRadius: '4px',
                     fontWeight: 700 
@@ -96,7 +96,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 800, marginTop: '6px' }}>
                   {patient.name}
                 </h3>
-                <p style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                   {patient.age} years old • {patient.gender}
                 </p>
               </div>
@@ -104,7 +104,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
               <div style={{ textAlign: 'right' }}>
                 <span style={{ 
                   fontSize: '0.72rem', 
-                  color: patient.cbctScanStatus === 'Required' ? '#fbbf24' : '#94a3b8',
+                  color: patient.cbctScanStatus === 'Required' ? 'var(--accent-amber)' : 'var(--text-muted)',
                   fontWeight: 700, 
                   display: 'flex', 
                   alignItems: 'center', 
@@ -114,7 +114,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
                   <Scan size={14} />
                   {patient.cbctScanStatus}
                 </span>
-                <span className="font-mono-telemetry" style={{ fontSize: '0.65rem', color: '#64748b', display: 'block', marginTop: '2px' }}>
+                <span className="font-mono-telemetry" style={{ fontSize: '0.65rem', color: 'var(--text-muted)', display: 'block', marginTop: '2px' }}>
                   {patient.cbctScanResolution}
                 </span>
               </div>
@@ -122,18 +122,18 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
 
             {/* Medical History */}
             <div style={{ marginBottom: '12px' }}>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                 Medical History / Systemic Conditions
               </span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 {patient.medicalHistory.map((item, i) => (
                   <span key={i} style={{ 
                     fontSize: '0.72rem', 
-                    background: 'rgba(245, 158, 11, 0.1)', 
-                    color: '#fbbf24', 
+                    background: 'rgba(217, 119, 6, 0.1)', 
+                    color: 'var(--accent-amber)', 
                     padding: '2px 8px', 
                     borderRadius: '4px',
-                    border: '1px solid rgba(245, 158, 11, 0.25)'
+                    border: '1px solid rgba(217, 119, 6, 0.25)'
                   }}>
                     {item}
                   </span>
@@ -143,18 +143,18 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
 
             {/* Previous Procedures */}
             <div style={{ marginBottom: '18px' }}>
-              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+              <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
                 Previous Procedures
               </span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 {patient.previousProcedures.map((proc, i) => (
                   <span key={i} style={{ 
                     fontSize: '0.72rem', 
-                    background: 'rgba(14, 165, 233, 0.1)', 
-                    color: '#38bdf8', 
+                    background: 'rgba(37, 99, 235, 0.1)', 
+                    color: 'var(--accent-blue)', 
                     padding: '2px 8px', 
                     borderRadius: '4px',
-                    border: '1px solid rgba(14, 165, 233, 0.2)'
+                    border: '1px solid rgba(37, 99, 235, 0.2)'
                   }}>
                     {proc}
                   </span>
@@ -170,7 +170,7 @@ export const PatientsView: React.FC<PatientsViewProps> = ({
               alignItems: 'center', 
               justifyContent: 'space-between' 
             }}>
-              <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                 Scan Date: {patient.cbctScanDate}
               </span>
 

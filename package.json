@@ -5,14 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "api": "python server/app.py",
+    "api": "node server/node/index.js",
+    "api:sidecar": "python server/sidecar.py",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test:api": "python -m unittest discover -s tests",
+    "test:api": "node --test tests/",
+    "test:py": "python -m unittest discover -s tests",
     "preview": "vite preview"
   },
   "dependencies": {
     "@types/three": "^0.186.0",
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.22.3",
     "lucide-react": "^1.52.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

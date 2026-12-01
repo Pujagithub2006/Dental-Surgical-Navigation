@@ -76,9 +76,10 @@ The app's capability API reports key navigation integrations as not configured. 
 ## Technology
 
 - **Frontend:** React, TypeScript, Vite, and Three.js.
-- **API:** Python standard-library `ThreadingHTTPServer`.
-- **Database:** SQLite with foreign keys, checks, and unique constraints.
-- **Imaging and research dependencies:** pydicom, NumPy, Pillow, scikit-image, OpenCV headless, and ReportLab.
+- **API:** Node.js (Express) in `server/node/` — authentication, records, plans, uploads, and all REST routes.
+- **Imaging sidecar:** Python standard-library `ThreadingHTTPServer` in `server/sidecar.py`, spawned automatically by the Node API on loopback. It owns the Python-only workloads: DICOM volume/slice rendering, marching-cubes surface generation, OpenCV camera calibration and color-marker observation, and research PDF export. It requires a per-boot shared token and only reads files inside the upload directory.
+- **Database:** SQLite (via `better-sqlite3`) with foreign keys, checks, unique constraints, and WAL mode.
+- **Imaging and research dependencies:** pydicom, NumPy, Pillow, scikit-image, OpenCV headless, and ReportLab (sidecar only).
 - **Data storage:** Local files under `server/data/` (ignored by Git), with metadata and ownership references in SQLite.
 
 ## Run locally
@@ -93,13 +94,15 @@ python -m pip install -r server\requirements-imaging.txt
 npm run api
 ```
 
+`npm run api` starts the Node.js API on `http://127.0.0.1:8000` and automatically spawns the Python imaging sidecar on `127.0.0.1:8001` with a random per-boot token. If Python or the imaging dependencies are missing, core records/auth keep working and imaging routes return `503`.
+
 In a second terminal, from the same repository:
 
 ```powershell
 npm run dev
 ```
 
-Open the Vite URL printed in the second terminal. The development server proxies `/api` requests to `http://127.0.0.1:8000`. On first use, create the initial doctor account. The local API binds to loopback by default.
+Open the Vite URL printed in the second terminal. The development server proxies `/api` requests to `http://127.0.0.1:8000`. On first use, create the initial doctor account. The API binds to loopback by default.
 
 The database and uploaded files are stored under `server/data/`. Set `NAVIGATION_DATA_DIR` to use another local data directory. Uploaded files are associated with records and are not served as public static files.
 
@@ -109,9 +112,10 @@ The database and uploaded files are stored under `server/data/`. Set `NAVIGATION
 npm run build
 npm run lint
 npm run test:api
+python -m unittest discover -s tests
 ```
 
-`npm run test:api` exercises authentication, SQLite-backed records and constraints, synthetic DICOM volume/surface generation, synthetic checkerboard calibration and color-marker processing, phantom plan/run/observation persistence, and PDF output. Synthetic fixtures validate software behavior only; they do not validate clinical performance, real CBCT interpretation, or physical camera hardware.
+`npm run test:api` runs the Node.js suite (`tests/api.test.mjs`), which exercises authentication, SQLite-backed records and constraints, plan/run/observation persistence, uploads, origin checks, and an end-to-end DICOM upload through the Node API to the Python imaging sidecar. `python -m unittest discover -s tests` runs the Python imaging/vision suite against `server/app.py` (the legacy reference implementation retained for the imaging pipeline tests). Synthetic fixtures validate software behavior only; they do not validate clinical performance, real CBCT interpretation, or physical camera hardware.
 
 ## Safety and security limitations
 

@@ -13,16 +13,6 @@ import { ReportsView } from './components/views/ReportsView';
 import { OnboardingMaster } from './components/onboarding/OnboardingMaster';
 import { SurgicalVideoNavigation } from './components/navigation3d/SurgicalVideoNavigation';
 
-const THEME_STORAGE_KEY = 'dental-navigation-theme';
-
-const getSavedTheme = (): 'dark' | 'light' => {
-  try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
-  } catch {
-    return 'dark';
-  }
-};
-
 export const App: React.FC = () => {
   const [clinic, setClinic] = useState<ClinicSetup>(initialClinicSetup);
   const [doctors, setDoctors] = useState<DoctorProfile[]>([]);
@@ -32,19 +22,13 @@ export const App: React.FC = () => {
   const [currentCase, setCurrentCase] = useState<SurgicalCaseConfig | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
   const [wizardPatient, setWizardPatient] = useState<PatientProfile | null>(null);
-  const [theme, setTheme] = useState<'dark' | 'light'>(getSavedTheme);
   const [apiError, setApiError] = useState('');
   const [loadingData, setLoadingData] = useState(false);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.style.colorScheme = theme;
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Theme still applies for this session when storage is unavailable.
-    }
-  }, [theme]);
+    document.documentElement.style.colorScheme = 'light';
+    document.documentElement.removeAttribute('data-theme');
+  }, []);
 
   const handleAuthenticated = useCallback((doctor: DoctorProfile) => {
     setCurrentDoctor(doctor);
@@ -193,8 +177,6 @@ export const App: React.FC = () => {
         <TopHeader
           currentDoctor={currentDoctor}
           onOpenNewCase={() => handleStartNewCase()}
-          theme={theme}
-          setTheme={setTheme}
           onLogout={() => { void handleLogout(); }}
         />
         {apiError && <div className="api-error" role="alert">{apiError}</div>}

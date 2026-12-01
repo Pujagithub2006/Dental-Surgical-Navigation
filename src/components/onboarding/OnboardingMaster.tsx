@@ -60,7 +60,7 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
       <div className="medical-card" style={{ padding: '16px 20px', marginBottom: '28px', background: 'var(--bg-secondary)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
           <div>
-            <span style={{ fontSize: '0.72rem', color: '#00d4ff', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: '0.72rem', color: 'var(--accent-cyan)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               CLINIC ONBOARDING & SURGICAL CASE LIFECYCLE
             </span>
             <h1 style={{ fontSize: '1.3rem', fontWeight: 800, marginTop: '2px' }}>
@@ -71,9 +71,9 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ 
               fontSize: '0.75rem', 
-              color: '#10b981', 
-              background: 'rgba(16, 185, 129, 0.12)', 
-              border: '1px solid rgba(16, 185, 129, 0.3)',
+              color: 'var(--accent-emerald)', 
+              background: 'rgba(5, 150, 105, 0.12)', 
+              border: '1px solid rgba(5, 150, 105, 0.3)',
               padding: '4px 10px', 
               borderRadius: '6px',
               fontWeight: 700 
@@ -95,14 +95,14 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
                 onClick={() => setCurrentLevel(lvl.num)}
                 style={{
                   background: isCurrent 
-                    ? 'rgba(0, 212, 255, 0.12)' 
+                    ? 'rgba(2, 132, 199, 0.12)' 
                     : isDone 
-                    ? 'rgba(16, 185, 129, 0.08)' 
+                    ? 'rgba(5, 150, 105, 0.08)' 
                     : 'var(--bg-surface)',
                   border: isCurrent 
-                    ? '2px solid #00d4ff' 
+                    ? '2px solid var(--accent-cyan)' 
                     : isDone 
-                    ? '1px solid #10b981' 
+                    ? '1px solid var(--accent-emerald)' 
                     : '1px solid var(--border-subtle)',
                   borderRadius: '10px',
                   padding: '12px 14px',
@@ -117,8 +117,8 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: isCurrent ? '#00d4ff' : isDone ? '#10b981' : 'var(--bg-secondary)',
-                  color: isCurrent || isDone ? '#050b14' : '#64748b',
+                  background: isCurrent ? 'var(--accent-cyan)' : isDone ? 'var(--accent-emerald)' : 'var(--bg-secondary)',
+                  color: isCurrent || isDone ? 'var(--text-inverse)' : 'var(--text-muted)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -134,7 +134,7 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
                     <span style={{ 
                       fontSize: '0.8rem', 
                       fontWeight: 700, 
-                      color: isCurrent ? '#00d4ff' : isDone ? '#10b981' : 'var(--text-primary)',
+                      color: isCurrent ? 'var(--accent-cyan)' : isDone ? 'var(--accent-emerald)' : 'var(--text-primary)',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis'
@@ -142,7 +142,7 @@ export const OnboardingMaster: React.FC<OnboardingMasterProps> = ({
                       {lvl.title}
                     </span>
                   </div>
-                  <span style={{ fontSize: '0.68rem', color: '#94a3b8', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {lvl.desc}
                   </span>
                 </div>

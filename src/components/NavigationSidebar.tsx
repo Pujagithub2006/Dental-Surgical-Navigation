@@ -42,32 +42,32 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
             width: '40px',
             height: '40px',
             borderRadius: '10px',
-            background: 'linear-gradient(135deg, #0284c7 0%, #00d4ff 100%)',
+            background: 'linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 0 16px rgba(0, 212, 255, 0.4)'
+            boxShadow: '0 2px 8px rgba(2, 132, 199, 0.3)'
           }}>
-            <Crosshair size={22} color="#050b14" strokeWidth={2.5} />
+            <Crosshair size={22} color="#ffffff" strokeWidth={2.5} />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontWeight: 800, fontSize: '1rem', letterSpacing: '-0.02em', color: '#f8fafc' }}>
-                NaviDent<span style={{ color: '#00d4ff' }}>AI</span>
+              <span style={{ fontWeight: 800, fontSize: '1rem', letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
+                NaviDent<span style={{ color: 'var(--accent-cyan)' }}>AI</span>
               </span>
               <span style={{ 
                 fontSize: '0.625rem', 
                 fontWeight: 700, 
-                backgroundColor: 'rgba(0, 212, 255, 0.15)', 
-                color: '#00d4ff', 
+                backgroundColor: 'rgba(2, 132, 199, 0.1)', 
+                color: 'var(--accent-cyan)', 
                 padding: '2px 5px', 
                 borderRadius: '4px',
-                border: '1px solid rgba(0, 212, 255, 0.3)'
+                border: '1px solid rgba(2, 132, 199, 0.25)'
               }}>
                 Research prototype
               </span>
             </div>
-            <p style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '175px' }}>
+            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '175px' }}>
               {clinic.clinicName || 'Clinic not configured'}
             </p>
           </div>
@@ -79,9 +79,9 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
           style={{
             marginTop: '16px',
             width: '100%',
-            background: activeTab === 'onboarding' ? 'rgba(0, 212, 255, 0.18)' : 'rgba(17, 31, 56, 0.8)',
-            border: activeTab === 'onboarding' ? '1px solid #00d4ff' : '1px solid var(--border-subtle)',
-            color: activeTab === 'onboarding' ? '#00d4ff' : '#94a3b8',
+            background: activeTab === 'onboarding' ? 'rgba(2, 132, 199, 0.1)' : 'var(--bg-surface)',
+            border: activeTab === 'onboarding' ? '1px solid var(--accent-cyan)' : '1px solid var(--border-subtle)',
+            color: activeTab === 'onboarding' ? 'var(--accent-cyan)' : 'var(--text-muted)',
             borderRadius: '8px',
             padding: '8px 12px',
             display: 'flex',
@@ -99,8 +99,8 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
           </div>
           <span style={{ 
             fontSize: '0.65rem', 
-            background: 'rgba(16, 185, 129, 0.2)', 
-            color: '#10b981', 
+            background: 'rgba(5, 150, 105, 0.1)', 
+            color: 'var(--accent-emerald)', 
             padding: '2px 6px', 
             borderRadius: '4px',
             fontWeight: 700
@@ -115,7 +115,7 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
         <p style={{ 
           fontSize: '0.6875rem', 
           fontWeight: 700, 
-          color: '#64748b', 
+          color: 'var(--text-muted)', 
           textTransform: 'uppercase', 
           letterSpacing: '0.08em', 
           padding: '0 8px 8px 8px' 
@@ -139,9 +139,9 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
                   padding: '10px 12px',
                   borderRadius: '8px',
                   border: 'none',
-                  background: isActive ? 'linear-gradient(90deg, rgba(0, 212, 255, 0.15) 0%, rgba(0, 212, 255, 0.03) 100%)' : 'transparent',
-                  borderLeft: isActive ? '3px solid #00d4ff' : '3px solid transparent',
-                  color: isActive ? '#f8fafc' : '#94a3b8',
+                  background: isActive ? 'linear-gradient(90deg, rgba(2, 132, 199, 0.1) 0%, rgba(2, 132, 199, 0.02) 100%)' : 'transparent',
+                  borderLeft: isActive ? '3px solid var(--accent-cyan)' : '3px solid transparent',
+                  color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
                   cursor: 'pointer',
                   fontWeight: isActive ? 600 : 500,
                   fontSize: '0.875rem',
@@ -150,7 +150,7 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Icon size={18} color={isActive ? '#00d4ff' : '#64748b'} />
+                  <Icon size={18} color={isActive ? 'var(--accent-cyan)' : 'var(--text-muted)'} />
                   <span>{item.label}</span>
                 </div>
 
@@ -158,8 +158,8 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
                   {item.badge !== undefined && (
                     <span style={{
                       fontSize: '0.72rem',
-                      background: 'rgba(14, 165, 233, 0.2)',
-                      color: '#38bdf8',
+                      background: 'rgba(37, 99, 235, 0.1)',
+                      color: 'var(--accent-blue)',
                       padding: '2px 7px',
                       borderRadius: '10px',
                       fontWeight: 600
@@ -178,18 +178,18 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
       <div style={{ 
         padding: '14px 16px', 
         borderTop: '1px solid var(--border-subtle)',
-        background: 'rgba(5, 11, 20, 0.6)'
+        background: 'rgba(15, 23, 42, 0.03)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Cpu size={14} color="#00d4ff" />
-            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#94a3b8' }}>
+            <Cpu size={14} color="var(--accent-cyan)" />
+            <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text-muted)' }}>
               Tracking hardware
             </span>
           </div>
           <span style={{ 
             fontSize: '0.625rem', 
-            color: '#94a3b8',
+            color: 'var(--text-muted)',
             fontWeight: 700, 
             display: 'flex', 
             alignItems: 'center', 
@@ -199,7 +199,7 @@ export const NavigationSidebar: React.FC<SidebarProps> = ({
           </span>
         </div>
 
-        <p style={{ margin: 0, fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.4 }}>
+        <p style={{ margin: 0, fontSize: '0.68rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
           Camera preview is local only. No tracking, fiducial calibration, or live navigation feed is connected.
         </p>
       </div>
